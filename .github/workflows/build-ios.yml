@@ -1,0 +1,47 @@
+# 在 GitHub 的雲端 Mac 打包「未簽署」的 iOS 安裝檔（.ipa）。
+# 下載後用 Sideloadly 搭配自己的 Apple ID 簽署並安裝到 iPhone（免費 Apple ID 每 7 天需重裝）。
+name: 打包 iOS IPA（未簽署）
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: 安裝套件
+        run: npm install
+
+      - name: 建立 iOS 專案、產生圖示與啟動畫面
+        run: npm run setup:ios
+
+      - name: 編譯（不簽署）
+        run: |
+          if [ -d ios/App/App.xcworkspace ]; then
+            SRC="-workspace ios/App/App.xcworkspace"
+          else
+            SRC="-project ios/App/App.xcodeproj"
+          fi
+          xcodebuild $SRC -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath build/App.xcarchive archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+
+      - name: 包成 IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/App.xcarchive/Products/Applications/App.app Payload/
+          zip -qr wanwan.ipa Payload
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: wanwan-ipa
+          path: wanwan.ipa
