@@ -1,0 +1,8 @@
+{
+  "appId": "tw.wanwan.taxcalc",
+  "appName": "萬萬稅",
+  "webDir": "www",
+  "backgroundColor": "#00463c",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "automatic" }
+}

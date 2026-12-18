@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#00463c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="萬萬稅">
+<title>中華民國萬萬稅</title>
+<meta name="claude:search" content="中華民國萬萬稅：台灣稅務試算工具，整合綜所稅、扣繳、二代健保、遺產稅、贈與稅、房地合一稅、土地增值稅、房屋稅、地價稅、契稅、證交稅、期交稅、營業稅、營所稅、未分配盈餘稅與印花稅等16種常用稅金計算。輸入金額與條件後即時算出應納稅額與逐步計算過程，依115年度及116年度財政部公告金額。深綠色頁首、白色卡片式輸入欄與萊姆綠結果數字的計算器介面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f2,#0d1513);--card:light-dark(#fff,#16211e);--ink:light-dark(#10201c,#e6eee9);--mut:light-dark(#5a6b65,#9db0a9);--ln:light-dark(#dde5e0,#263631);--g:#00463c;--g2:light-dark(#00463c,#b9e48f);--lime:#e6f5c8;--co:#ff6f59;--in:light-dark(#fbfcfa,#0f1916);--fill:light-dark(#cfe3da,#24463d);--hit:light-dark(#bfe69a,#4f7d2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{line-height:1.05;margin:0;font-family:"Inter Tight","Noto Sans TC",sans-serif;font-weight:700;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:var(--g);color:#fff}
+.hero .wrap{padding-block:26px 0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 24px}
+.hero h1{font-size:clamp(34px,7vw,56px)}
+.hero p{margin:8px 0 0;color:var(--lime);opacity:.85;font-size:14px}
+#st{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:22px;padding:8px 8px 8px 14px;font-size:14px;max-width:560px}
+#st .dot{width:10px;height:10px;border-radius:50%;flex:none;background:#9aa}
+#st[data-s=chk] .dot{background:var(--lime);animation:pl 1s infinite alternate}
+#st[data-s=ok] .dot{background:#7ee2a8}#st[data-s=upd]{background:var(--co);color:#1b0d09}#st[data-s=upd] .dot{background:#fff}
+@keyframes pl{to{opacity:.25}}
+#st_msg{flex:1 1 200px}
+#st button{min-height:36px;padding:4px 14px;border:0;border-radius:999px;background:var(--lime);color:var(--g);font-weight:600;font-size:13px;cursor:pointer}
+#st button[hidden]{display:none}
+.seg{display:flex;gap:6px;overflow-x:auto;margin-top:24px;scrollbar-width:none}
+.seg button{flex:none;min-height:46px;padding:10px 20px;border:0;border-radius:14px 14px 0 0;background:rgba(255,255,255,.08);color:#fff;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--g2)}
+.subnav{background:var(--card);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+.subnav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.subnav button{flex:none;min-height:52px;padding:8px 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font-weight:600;font-size:15px;cursor:pointer}
+.subnav button[aria-selected=true]{color:var(--g2);border-bottom-color:var(--co)}
+.subnav button[hidden]{display:none}
+
+#upd{display:none;background:var(--lime);color:#10201c}
+#upd.on{display:block}
+#upd .wrap{padding-block:16px;font-size:14px}
+#upd ul{margin:6px 0;padding-inline-start:20px}#upd a{color:inherit;overflow-wrap:anywhere}#upd button[hidden]{display:none}
+
+main .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3.5vw,44px);padding-block:30px 48px}
+@media(max-width:860px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.pane{display:none}.pane.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.pane h2{font-size:clamp(28px,4.5vw,38px);margin-bottom:6px}
+.lead{color:var(--mut);margin:0 0 18px;font-size:15px}
+fieldset{background:var(--card);border:1px solid var(--ln);border-radius:18px;margin:0 0 14px;padding:0 18px 6px}
+legend{float:left;width:100%;padding:14px 0 4px;font-size:13px;font-weight:700;color:var(--mut)}
+legend+*{clear:both}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,200px);gap:6px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
+legend+.f{border-top:0}
+.f label{font-size:15px;font-weight:500}.f small{display:block;color:var(--mut);font-size:13px;font-weight:400;line-height:1.35;margin-top:2px}
+.f input,.f select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--in);font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
+.f select{text-align:left;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+.f input:focus,.f select:focus{border-color:var(--g2);outline:2px solid color-mix(in srgb,var(--g2) 30%,transparent);outline-offset:0}
+.f input[type=checkbox]{width:24px;min-height:24px;justify-self:end;accent-color:var(--g)}
+@media(max-width:430px){.f{grid-template-columns:minmax(0,1fr) minmax(0,150px)}}
+.u{font-size:13px;color:var(--mut)}
+.reset{margin-top:8px;min-height:44px;padding:8px 18px;border:1px solid var(--ln);border-radius:999px;background:var(--card);cursor:pointer;font-weight:600}
+
+#out{position:sticky;top:68px;align-self:start;display:grid;gap:14px}
+@media(max-width:860px){#out{position:static}}
+.res{border-radius:22px;overflow:hidden;box-shadow:0 10px 30px -18px rgba(0,40,30,.5)}
+.big{background:var(--g);color:#fff;padding:24px 24px 20px}
+.big .k{font-size:14px;color:var(--lime);opacity:.85}
+.big .n{font-family:"Inter Tight",sans-serif;font-size:clamp(42px,8vw,64px);font-weight:700;line-height:1.05;margin:6px 0;color:var(--lime);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.big .s{font-size:14px;color:#dfe9e4}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card)}
+.chips div{padding:14px 16px;border-inline-end:1px solid var(--ln)}
+.chips div:last-child{border:0}
+.chips b{display:block;font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.chips span{font-size:12px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:6px 18px}
+.card:empty{display:none}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:10px 2px;border-bottom:1px solid var(--ln);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:10px}
+tr.t td{font-weight:700;color:var(--g2)}
+.bars{padding:14px 18px}
+.bar{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.bar b{font-variant-numeric:tabular-nums}
+.bar i{font-style:normal;display:block;height:26px;background:var(--bg);border-radius:8px;position:relative;overflow:hidden}
+.bar i em{position:absolute;inset:0 auto 0 0;background:var(--fill);border-radius:8px}
+.bar.hit i em{background:var(--hit)}
+.bar.hit b{color:var(--co)}
+.bar i s{font-style:normal;position:absolute;inset-inline-start:10px;top:4px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.note{font-size:13px;color:var(--mut);padding:12px 18px}
+.note p{margin:4px 0}
+#fx{background:var(--card);border-top:1px solid var(--ln)}
+#fx .wrap{padding-block:34px 40px}
+#fx h2{font-size:clamp(26px,4vw,34px);margin-bottom:6px}
+#fx_in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+#fx article{background:var(--bg);border-radius:18px;padding:16px 20px;border-left:4px solid var(--co)}
+#fx h3{margin:0 0 8px;font-size:17px;color:var(--g2)}
+#fx ul{margin:0;padding-inline-start:18px}#fx li{margin:5px 0;font-size:15px}
+.fxt{margin-top:10px;font-size:14px;background:var(--card);border-radius:12px;overflow:hidden}
+.fxt th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--ln)}
+.fxt td{padding:8px 10px;white-space:normal;text-align:left}
+.fxt td:last-child{text-align:right}
+.scroll{overflow-x:auto}
+#mini{display:none}
+@media(max-width:860px){#mini{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:9;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:8px 18px;border:0;border-radius:18px;background:var(--g);color:#fff;box-shadow:0 10px 30px -10px rgba(0,30,20,.6);cursor:pointer;transition:transform .2s,opacity .2s}
+#mini b{color:var(--lime);font-size:22px;font-variant-numeric:tabular-nums}#mini span{font-size:13px;opacity:.85}
+#mini.hide{transform:translateY(140%);opacity:0;pointer-events:none}
+footer{padding-bottom:84px}}
+footer{border-top:1px solid var(--ln);font-size:13px;color:var(--mut)}
+footer .wrap{padding-block:24px}
+footer p{margin:4px 0;max-width:75ch}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<div class="top"><div><h1>中華民國萬萬稅</h1><p id="hdr_p">稅制參數依財政部公告</p></div>
+<div id="st" data-s="chk"><span class="dot"></span><span id="st_msg">正在確認稅制是否為最新…</span><button id="st_view" hidden>查看更新</button><button id="st_re" hidden>重新檢查</button><button id="st_inst" hidden>安裝成桌面 App</button></div></div>
+<div class="seg" id="groups"></div>
+</div></header>
+<nav class="subnav"><div class="wrap" role="tablist" id="tabs"></div></nav>
+<div id="upd"><div class="wrap"><div id="upd_body"></div>
+<p><button class="reset" id="upd_apply">套用更新</button> <button class="reset" id="upd_reset">還原內建數值</button></p></div></div>
+<main><div class="wrap">
+<section id="forms">
+
+<div class="pane" id="p-estate">
+<h2>遺產稅</h2><p class="lead">金額單位：萬元。被繼承人為經常居住境內之國民。</p>
+<fieldset><legend>基本</legend>
+<div class="f"><label for="e_year">繼承發生年度</label><select id="e_year"><option value="115">115年（2026）</option><option value="116">116年（2027）起</option></select></div>
+<div class="f"><label for="e_total">遺產總額<small>土地以公告現值、房屋以評定現值計</small></label><input id="e_total" inputmode="decimal" value="8000"></div>
+<div class="f"><label for="e_other">其他扣除額<small>未償債務、應納未納稅捐、農地等</small></label><input id="e_other" inputmode="decimal" value="300"></div>
+</fieldset>
+<fieldset><legend>繼承人扣除額</legend>
+<div class="f"><label for="e_sp">有配偶<small><b data-p="est_spouse" data-u="w"></b></small></label><input type="checkbox" id="e_sp" checked></div>
+<div class="f"><label for="e_kid">直系卑親屬人數<small>每人 <b data-p="est_kid" data-u="w"></b></small></label><input id="e_kid" inputmode="numeric" value="2"></div>
+<div class="f"><label for="e_kidy">未成年者距滿18歲年數合計<small>每年加扣 <b data-p="est_kid" data-u="w"></b></small></label><input id="e_kidy" inputmode="numeric" value="0"></div>
+<div class="f"><label for="e_par">父母人數<small>每人 <b data-p="est_parent" data-u="w"></b></small></label><input id="e_par" inputmode="numeric" value="0"></div>
+<div class="f"><label for="e_dis">身心障礙繼承人數<small>每人加扣 <b data-p="est_dis" data-u="w"></b></small></label><input id="e_dis" inputmode="numeric" value="0"></div>
+<div class="f"><label for="e_sib">受扶養兄弟姊妹、祖父母人數<small>每人 <b data-p="est_kid" data-u="w"></b></small></label><input id="e_sib" inputmode="numeric" value="0"></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-gift">
+<h2>贈與稅</h2><p class="lead">金額單位：萬元。以贈與人全年合併計算，免稅額每年每位贈與人一份。</p>
+<fieldset><legend>本次贈與</legend>
+<div class="f"><label for="g_year">贈與年度</label><select id="g_year"><option value="115">115年（2026）</option><option value="116">116年（2027）起</option></select></div>
+<div class="f"><label for="g_amt">本次贈與金額</label><input id="g_amt" inputmode="decimal" value="500"></div>
+<div class="f"><label for="g_ex">不計入贈與總額<small>配偶間贈與、子女婚嫁100萬內等</small></label><input id="g_ex" inputmode="decimal" value="0"></div>
+<div class="f"><label for="g_ded">扣除額<small>受贈人負擔之土地增值稅、契稅</small></label><input id="g_ded" inputmode="decimal" value="0"></div>
+</fieldset>
+<fieldset><legend>本年度先前贈與</legend>
+<div class="f"><label for="g_prev">本年先前贈與淨額合計</label><input id="g_prev" inputmode="decimal" value="0"></div>
+<div class="f"><label for="g_paid">本年先前已繳贈與稅</label><input id="g_paid" inputmode="decimal" value="0"></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-land">
+<h2>房地合一稅</h2><p class="lead">金額單位：萬元。適用105年1月1日以後取得之房地（2.0新制）。</p>
+<fieldset><legend>交易金額</legend>
+<div class="f"><label for="l_sell">成交價額</label><input id="l_sell" inputmode="decimal" value="2000"></div>
+<div class="f"><label for="l_cost">原始取得成本<small>含購入時規費、仲介費、改良支出</small></label><input id="l_cost" inputmode="decimal" value="1500"></div>
+<div class="f"><label for="l_fee">出售費用<small>留空＝未提示，以成交價3%、上限30萬計</small></label><input id="l_fee" inputmode="decimal" value=""></div>
+<div class="f"><label for="l_lvi">土地漲價總數額<small>見土地增值稅單</small></label><input id="l_lvi" inputmode="decimal" value="80"></div>
+</fieldset>
+<fieldset><legend>身分與持有</legend>
+<div class="f"><label for="l_res">納稅身分</label><select id="l_res"><option value="r">境內居住者個人</option><option value="n">非境內居住者個人</option></select></div>
+<div class="f"><label for="l_yr">持有期間（年）</label><input id="l_yr" inputmode="decimal" value="4"></div>
+<div class="f"><label for="l_case">適用情形</label><select id="l_case"><option value="g">一般交易</option><option value="self">自住房地（設籍居住滿6年）</option><option value="inv">非自願因素／都更危老／自地自建（5年內）</option></select></div>
+</fieldset>
+<fieldset><legend>重購退稅（自住換屋）</legend>
+<div class="f"><label for="l_rb">申請重購退稅<small>出售與重購移轉登記相隔2年內，新舊屋皆為自住</small></label><input type="checkbox" id="l_rb"></div>
+<div class="f"><label for="l_new">新購自住房地價格<small>高於或等於舊屋售價可全額退稅</small></label><input id="l_new" inputmode="decimal" value="2500"></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-income">
+<h2>綜合所得稅</h2><p class="lead">金額單位：元。<span id="i_yr"></span>年度所得。</p>
+<fieldset><legend>所得</legend>
+<div class="f"><label for="i_sal1">本人薪資所得</label><input id="i_sal1" inputmode="decimal" value="1200000"></div>
+<div class="f"><label for="i_sal2">配偶薪資所得</label><input id="i_sal2" inputmode="decimal" value="0"></div>
+<div class="f"><label for="i_int">本人及受扶養親屬利息所得</label><input id="i_int" inputmode="decimal" value="30000"></div>
+<div class="f"><label for="i_oth">本人及受扶養親屬其他所得<small>租賃、執行業務、財產交易等淨額</small></label><input id="i_oth" inputmode="decimal" value="0"></div>
+<div class="f"><label for="i_int2">配偶利息所得</label><input id="i_int2" inputmode="decimal" value="0"></div>
+<div class="f"><label for="i_oth2">配偶其他所得</label><input id="i_oth2" inputmode="decimal" value="0"></div>
+<div class="f"><label for="i_div">股利所得</label><input id="i_div" inputmode="decimal" value="100000"></div>
+<div class="f"><label for="i_dm">股利課稅方式</label><select id="i_dm"><option value="a">自動擇優</option><option value="c">合併計稅（8.5%抵減）</option><option value="s">分開計稅（28%）</option></select></div>
+<div class="f"><label for="i_sm">夫妻計稅方式<small>需勾選有配偶</small></label><select id="i_sm"><option value="a">自動擇優</option><option value="all">全部合併計稅</option><option value="ss">本人薪資分開計稅</option><option value="sp">配偶薪資分開計稅</option><option value="ap">配偶各類所得分開計稅</option></select></div>
+</fieldset>
+<fieldset><legend>免稅額</legend>
+<div class="f"><label for="i_mar">有配偶合併申報</label><input type="checkbox" id="i_mar"></div>
+<div class="f"><label for="i_s70">本人滿70歲<small>免稅額 <b data-p="inc_ex70"></b></small></label><input type="checkbox" id="i_s70"></div>
+<div class="f"><label for="i_p70">配偶滿70歲</label><input type="checkbox" id="i_p70"></div>
+<div class="f"><label for="i_dep">受扶養直系尊親屬人數<small>未滿70歲 <b data-p="inc_ex"></b></small></label><input id="i_dep" inputmode="numeric" value="0"></div>
+<div class="f"><label for="i_dep70">受扶養滿70歲尊親屬人數<small>每人 <b data-p="inc_ex70"></b></small></label><input id="i_dep70" inputmode="numeric" value="0"></div>
+<div class="f"><label for="i_kid">受扶養未成年子女人數<small>每人 <b data-p="inc_exkid"></b></small></label><input id="i_kid" inputmode="numeric" value="0"></div>
+<div class="f"><label for="i_odep">其他受扶養親屬人數<small>每人 <b data-p="inc_ex"></b></small></label><input id="i_odep" inputmode="numeric" value="0"></div>
+</fieldset>
+<fieldset><legend>扣除額</legend>
+<div class="f"><label for="i_item">列舉扣除額合計<small>填 0 用標準扣除額；會自動擇大</small></label><input id="i_item" inputmode="decimal" value="0"></div>
+<div class="f"><label for="i_k6">6歲以下子女人數<small>第1名 <b data-p="inc_k6a"></b>、第2名起 <b data-p="inc_k6b"></b></small></label><input id="i_k6" inputmode="numeric" value="0"></div>
+<div class="f"><label for="i_sdis">本人領有身障證明<small>每人 <b data-p="inc_dis"></b></small></label><input type="checkbox" id="i_sdis"></div>
+<div class="f"><label for="i_pdis">配偶領有身障證明</label><input type="checkbox" id="i_pdis"></div>
+<div class="f"><label for="i_ddis">受扶養親屬身障人數</label><input id="i_ddis" inputmode="numeric" value="0"></div>
+<div class="f"><label for="i_sltc">本人須長期照顧<small>每人 <b data-p="inc_ltc"></b></small></label><input type="checkbox" id="i_sltc"></div>
+<div class="f"><label for="i_pltc">配偶須長期照顧</label><input type="checkbox" id="i_pltc"></div>
+<div class="f"><label for="i_dltc">受扶養親屬長照人數</label><input id="i_dltc" inputmode="numeric" value="0"></div>
+<div class="f"><label for="i_rent">房屋租金支出<small>上限 <b data-p="inc_rent"></b></small></label><input id="i_rent" inputmode="decimal" value="0"></div>
+<div class="f"><label for="i_edu">大專以上子女人數<small>學費每人上限 <b data-p="inc_edu"></b></small></label><input id="i_edu" inputmode="numeric" value="0"></div>
+</fieldset>
+<fieldset><legend>最低稅負制（基本所得額）</legend>
+<div class="f"><label for="a_ovs">海外所得<small>申報戶合計；未達 <b data-p="amt_over"></b> 免計入</small></label><input id="a_ovs" inputmode="decimal" value="0"></div>
+<div class="f"><label for="a_ovp">海外已納所得稅<small>可扣抵基本稅額</small></label><input id="a_ovp" inputmode="decimal" value="0"></div>
+<div class="f"><label for="a_dth">特定保險死亡給付<small>要保人與受益人不同；<b data-p="amt_death"></b>內免計入</small></label><input id="a_dth" inputmode="decimal" value="0"></div>
+<div class="f"><label for="a_ins">特定保險非死亡給付<small>全額計入</small></label><input id="a_ins" inputmode="decimal" value="0"></div>
+<div class="f"><label for="a_unl">未上市櫃股票、私募基金交易所得</label><input id="a_unl" inputmode="decimal" value="0"></div>
+<div class="f"><label for="a_ncd">非現金捐贈扣除金額</label><input id="a_ncd" inputmode="decimal" value="0"></div>
+<div class="f"><label for="a_inv">投資抵減稅額</label><input id="a_inv" inputmode="decimal" value="0"></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-vat">
+<h2>營業稅</h2><p class="lead">金額單位：元。每期（二個月）或每季查定。</p>
+<fieldset><legend>營業人類別</legend>
+<div class="f"><label for="v_type">計稅方式</label><select id="v_type">
+<option value="g">一般稅額（加值型 5%）</option>
+<option value="sm">小規模營業人（查定 1%）</option>
+<option value="agr">農產品承銷／小規模農產品（0.1%）</option>
+<option value="bk">銀行、保險本業（5%）</option>
+<option value="fin">證券、期貨、票券、信託、典當本業（2%）</option>
+<option value="re">保險業再保費收入（1%）</option>
+<option value="nc">夜總會、有娛樂節目餐飲店（15%）</option>
+<option value="bar">酒家、有陪侍服務茶室酒吧（25%）</option>
+</select></div>
+</fieldset>
+<fieldset id="v_gen"><legend>一般稅額</legend>
+<div class="f"><label for="v_sale">銷售額</label><input id="v_sale" inputmode="decimal" value="1050000"></div>
+<div class="f"><label for="v_inc">上列銷售額含稅</label><input type="checkbox" id="v_inc" checked></div>
+<div class="f"><label for="v_in">可扣抵進項稅額</label><input id="v_in" inputmode="decimal" value="30000"></div>
+<div class="f"><label for="v_carry">上期累積留抵稅額</label><input id="v_carry" inputmode="decimal" value="0"></div>
+</fieldset>
+<fieldset id="v_sp"><legend>查定／特種稅額</legend>
+<div class="f"><label for="v_q">銷售額<small>小規模請填每季查定銷售額</small></label><input id="v_q" inputmode="decimal" value="360000"></div>
+<div class="f"><label for="v_kind">小規模業別（起徵點）</label><select id="v_kind"><option value="goods">銷售貨物</option><option value="svc">銷售勞務</option></select></div>
+<div class="f"><label for="v_cred">小規模進項稅額<small>可按10%扣減</small></label><input id="v_cred" inputmode="decimal" value="0"></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-lvt">
+<h2>土地增值稅</h2><p class="lead">金額單位：萬元。土地移轉時以公告現值計算漲價總數額。</p>
+<fieldset><legend>現值</legend>
+<div class="f"><label for="t_dec">申報移轉現值總額<small>本次公告土地現值 × 面積</small></label><input id="t_dec" inputmode="decimal" value="1600"></div>
+<div class="f"><label for="t_prev">前次移轉現值總額<small>或原規定地價</small></label><input id="t_prev" inputmode="decimal" value="400"></div>
+<div class="f"><label for="t_cpi">消費者物價指數（%）<small>依取得年月查財政部公告</small></label><input id="t_cpi" inputmode="decimal" value="130"></div>
+<div class="f"><label for="t_imp">土地改良費用、工程受益費等</label><input id="t_imp" inputmode="decimal" value="0"></div>
+<div class="f"><label for="t_yr">持有年數</label><input id="t_yr" inputmode="decimal" value="12"></div>
+</fieldset>
+<fieldset><legend>優惠</legend>
+<div class="f"><label for="t_self">自用住宅用地<small>一生一次或一生一屋，稅率10%</small></label><input type="checkbox" id="t_self"></div>
+<div class="f"><label for="t_rb">申請自用住宅重購退稅<small>2年內重購自用住宅用地</small></label><input type="checkbox" id="t_rb"></div>
+<div class="f"><label for="t_new">新購土地地價（公告現值總額）</label><input id="t_new" inputmode="decimal" value="1800"></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-house">
+<h2>房屋稅</h2><p class="lead">金額單位：元。房屋稅2.0：全國歸戶、非自住差別稅率由各縣市訂定。</p>
+<fieldset><legend>房屋</legend>
+<div class="f"><label for="h_val">房屋課稅現值</label><input id="h_val" inputmode="decimal" value="800000"></div>
+<div class="f"><label for="h_use">使用情形</label><select id="h_use">
+<option value="1">全國單一自住、現值在縣市標準內（1%）</option>
+<option value="1.2">自住，全國3戶內（1.2%）</option>
+<option value="1.2b">公益出租人、社會住宅包租代管（1.2%）</option>
+<option value="1.5">出租申報達租金標準、繼承共有（1.5%–2.4%）</option>
+<option value="2.4">一般非自住住家用（2%–4.8%）</option>
+<option value="3">營業用、醫院診所事務所（3%–5%）</option>
+<option value="1.5n">非營利人民團體使用（1.5%–2.5%）</option>
+</select></div>
+<div class="f"><label for="h_rate">適用稅率（%）<small>非自住依縣市與全國持有戶數，可自行修改</small></label><input id="h_rate" inputmode="decimal" value="1"></div>
+<div class="f"><label for="h_mon">課稅月數<small>前一年7月至當年6月，未滿按月比例</small></label><input id="h_mon" inputmode="numeric" value="12"></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-lvtax">
+<h2>地價稅</h2><p class="lead">金額單位：元。以申報地價課徵，同一縣市內歸戶累進。</p>
+<fieldset><legend>土地</legend>
+<div class="f"><label for="v2_val">課稅地價總額<small>申報地價 × 面積，同縣市合計</small></label><input id="v2_val" inputmode="decimal" value="12000000"></div>
+<div class="f"><label for="v2_use">用途</label><select id="v2_use"><option value="g">一般用地（累進10‰–55‰）</option><option value="self">自用住宅用地（2‰）</option><option value="pub">公共設施保留地（6‰）</option><option value="ind">工業用地、加油站、停車場（10‰）</option></select></div>
+<div class="f"><label for="v2_start">累進起點地價<small>各縣市公告（7公畝平均地價），範例值</small></label><input id="v2_start" inputmode="decimal" value="3000000"></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-deed">
+<h2>契稅</h2><p class="lead">金額單位：元。不動產（房屋）買賣、承典、交換、贈與、分割或占有時課徵，土地免契稅。</p>
+<fieldset><legend>契約</legend>
+<div class="f"><label for="d_val">契價<small>一般為房屋評定標準價格</small></label><input id="d_val" inputmode="decimal" value="1200000"></div>
+<div class="f"><label for="d_type">移轉原因</label><select id="d_type"><option value="6">買賣契稅（6%）</option><option value="4">典權契稅（4%）</option><option value="2">交換契稅（2%）</option><option value="6g">贈與契稅（6%）</option><option value="2s">分割契稅（2%）</option><option value="6o">占有契稅（6%）</option></select></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-stamp">
+<h2>印花稅</h2><p class="lead">金額單位：元。憑證書立時貼用或繳納。</p>
+<fieldset><legend>憑證</legend>
+<div class="f"><label for="s_type">憑證種類</label><select id="s_type">
+<option value="rcpt">銀錢收據（4‰）</option><option value="bid">押標金收據（1‰）</option><option value="con">承攬契據（1‰）</option><option value="re">典賣、讓受及分割不動產契據（1‰）</option><option value="mov">買賣動產契據（每件12元）</option></select></div>
+<div class="f"><label for="s_amt">金額<small>不動產契據為房屋評定現值＋土地公告現值</small></label><input id="s_amt" inputmode="decimal" value="1000000"></div>
+<div class="f"><label for="s_cnt">件數</label><input id="s_cnt" inputmode="numeric" value="1"></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-sec">
+<h2>證券交易稅</h2><p class="lead">金額單位：元。由賣方於賣出時繳納，券商代徵。</p>
+<fieldset><legend>交易</legend>
+<div class="f"><label for="x_amt">賣出成交金額</label><input id="x_amt" inputmode="decimal" value="1000000"></div>
+<div class="f"><label for="x_type">商品</label><select id="x_type"><option value="stk">股票、股權憑證</option><option value="dt">現股當日沖銷</option><option value="etf">ETF、受益憑證、存託憑證</option><option value="bond">公司債、金融債、債券ETF</option></select></div>
+<div class="f"><label for="x_buy">買進成交金額<small>選填，用來估算淨損益</small></label><input id="x_buy" inputmode="decimal" value="950000"></div>
+<div class="f"><label for="x_fee">券商手續費折數<small>0.1425% × 折數，填 1 為不打折</small></label><input id="x_fee" inputmode="decimal" value="0.6"></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-fut">
+<h2>期貨交易稅</h2><p class="lead">金額單位：元。買賣雙方各自依契約價值或權利金課徵。</p>
+<fieldset><legend>交易</legend>
+<div class="f"><label for="f_type">商品</label><select id="f_type">
+<option value="idx">股價類期貨（十萬分之2）</option><option value="cp">30天期商業本票利率期貨（百萬分之0.125）</option><option value="gb">10年期公債期貨（百萬分之1.25）</option><option value="gold">黃金期貨（百萬分之2.5）</option><option value="opt">選擇權、期貨選擇權（權利金千分之1）</option></select></div>
+<div class="f"><label for="f_amt">每口契約價值或權利金<small>指數 × 每點價值，例：台指期 23,000 × 200</small></label><input id="f_amt" inputmode="decimal" value="4600000"></div>
+<div class="f"><label for="f_lots">口數</label><input id="f_lots" inputmode="numeric" value="1"></div>
+<div class="f"><label for="f_rt">含平倉（來回）</label><input type="checkbox" id="f_rt" checked></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-wh">
+<h2>各類所得扣繳</h2><p class="lead">金額單位：元。給付時由扣繳義務人就源扣繳。</p>
+<fieldset><legend>給付</legend>
+<div class="f"><label for="w_res">所得人身分</label><select id="w_res"><option value="r">境內居住者（滿183天）</option><option value="n">非境內居住者</option></select></div>
+<div class="f"><label for="w_type">所得類別</label><select id="w_type">
+<option value="sal">固定月薪（按5%）</option><option value="bon">獎金、兼職等非固定薪資</option><option value="prof">執行業務報酬、稿費</option><option value="rent">租金</option><option value="int">利息（存款等）</option><option value="intb">利息（短票、公債公司債、證券化）</option><option value="roy">權利金</option><option value="div">股利</option><option value="prize">競技競賽、機會中獎</option><option value="ret">退職所得（減除定額免稅後）</option></select></div>
+<div class="f"><label for="w_amt">給付金額</label><input id="w_amt" inputmode="decimal" value="60000"></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-nhi">
+<h2>二代健保補充保費</h2><p class="lead">金額單位：元。由扣費義務人就源扣取。</p>
+<fieldset><legend>所得</legend>
+<div class="f"><label for="n_type">計費項目</label><select id="n_type">
+<option value="bonus">高額獎金（全年累計超過投保金額4倍部分）</option><option value="pt">兼職薪資</option><option value="prof">執行業務收入</option><option value="div">股利所得</option><option value="int">利息所得</option><option value="rent">租金收入</option><option value="emp">投保單位（雇主）補充保費</option></select></div>
+<div class="f"><label for="n_amt">本次給付金額<small>雇主請填當月薪資總額</small></label><input id="n_amt" inputmode="decimal" value="150000"></div>
+<div class="f"><label for="n_ins">當月投保金額<small>獎金計費用；雇主請填受僱者投保金額總額</small></label><input id="n_ins" inputmode="decimal" value="45800"></div>
+<div class="f"><label for="n_prev">本年先前已領獎金累計</label><input id="n_prev" inputmode="decimal" value="50000"></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-cit">
+<h2>營利事業所得稅</h2><p class="lead">金額單位：元。公司、有限合夥等營利事業年度結算。</p>
+<fieldset><legend>所得</legend>
+<div class="f"><label for="c_inc">全年課稅所得額</label><input id="c_inc" inputmode="decimal" value="3000000"></div>
+<div class="f"><label for="c_mon">營業月數<small>未滿一年者換算全年後按比例計</small></label><input id="c_mon" inputmode="numeric" value="12"></div>
+<div class="f"><label for="c_cr">投資抵減稅額</label><input id="c_cr" inputmode="decimal" value="0"></div>
+<div class="f"><label for="c_pre">暫繳及扣繳稅額</label><input id="c_pre" inputmode="decimal" value="250000"></div>
+</fieldset>
+</div>
+
+<div class="pane" id="p-und">
+<h2>未分配盈餘稅</h2><p class="lead">金額單位：元。營利事業當年度盈餘未於次年底前分配者，加徵5%。</p>
+<fieldset><legend>盈餘</legend>
+<div class="f"><label for="u_np">本期稅後淨利</label><input id="u_np" inputmode="decimal" value="10000000"></div>
+<div class="f"><label for="u_adj">加減調整項目<small>其他綜合損益轉入保留盈餘等，可填負數</small></label><input id="u_adj" inputmode="decimal" value="0"></div>
+<div class="f"><label for="u_lr">提列法定盈餘公積</label><input id="u_lr" inputmode="decimal" value="1000000"></div>
+<div class="f"><label for="u_dist">次年度結束前已分配盈餘</label><input id="u_dist" inputmode="decimal" value="6000000"></div>
+<div class="f"><label for="u_oth">其他減除項目<small>彌補虧損、特別盈餘公積等</small></label><input id="u_oth" inputmode="decimal" value="0"></div>
+</fieldset>
+</div>
+
+<button class="reset" id="reset">清除並回到範例數字</button>
+<p class="u">畫面上的數字是範例，可直接改寫；輸入會記在這台裝置。</p>
+</section>
+
+<aside id="out" aria-live="polite">
+<div class="res"><div class="big"><div class="k" id="o_k">應納稅額</div><div class="n" id="o_n"></div><div class="s" id="o_s"></div></div>
+<div class="chips" id="o_c"></div></div>
+<div class="card"><table><tbody id="o_t"></tbody></table></div>
+<div class="card bars" id="o_b"></div>
+<div class="card note" id="o_note"></div>
+</aside>
+<button id="mini" type="button" aria-label="查看計算結果"><span id="mini_k">應納稅額</span><b id="mini_n"></b></button>
+</div></main>
+<section id="fx"><div class="wrap"><h2 id="fx_h">計算公式</h2><p class="lead">依目前套用的稅制參數顯示，稅制更新後會跟著變動。</p><div id="fx_in"></div></div></section>
+
+<footer><div class="wrap">
+<p>依據財政部公告：115年度綜所稅免稅額、扣除額與級距；115、116年遺產及贈與稅免稅額與級距；所得稅法第14條之4至之8（房地合一2.0）；加值型及非加值型營業稅法第10至13條；土地稅法、房屋稅條例、契稅條例、印花稅法、證券及期貨交易稅條例、所得稅法扣繳規定、全民健康保險法補充保險費規定。</p>
+<p id="pinfo"></p><p>每次開啟會請 Claude 搜尋財政部最新公告並比對參數；發現參數異動會自動套用並顯示來源，可一鍵復原。</p><p>本工具為簡化試算，未涵蓋外僑、CFC、遺產稅實物抵繳及申報期限等細節。正式金額請以財政部稅務入口網試算或國稅局核定為準，必要時諮詢會計師。</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const W=1e4,INF=Infinity;
+const num=id=>{const x=parseFloat(String($(id).value).replace(/[,\s]/g,''));return isFinite(x)?x:0};
+const chk=id=>$(id).checked;
+const f0=n=>Math.round(n).toLocaleString('zh-TW');
+const fw=n=>(Math.round(n/W*100)/100).toLocaleString('zh-TW')+' 萬';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const rocYear=()=>new Date().getFullYear()-1911;
+
+/* ---------- 稅制參數（內建版本） ---------- */
+const BUILT='2026-12-16';
+const D={
+ est_ex_115:13330000,est_ex_116:14920000,gift_ex_115:2440000,gift_ex_116:2730000,
+ est_b1:56210000,est_b2:112420000,gift_b1:28110000,gift_b2:56210000,
+ est_spouse:5530000,est_kid:560000,est_parent:1380000,est_dis:6930000,est_funeral:1380000,
+ inc_year:115,inc_ex:101000,inc_ex70:151500,inc_exkid:151500,inc_std:136000,inc_sal:227000,inc_sav:270000,
+ inc_dis:227000,inc_k6a:150000,inc_k6b:225000,inc_ltc:180000,inc_rent:180000,inc_edu:25000,inc_basic:220000,
+ inc_b1:610000,inc_b2:1380000,inc_b3:2770000,inc_b4:5190000,inc_divcr:80000,
+ land_self:4000000,land_feecap:300000,vat_goods:100000,vat_svc:50000,
+ amt_ded:7500000,amt_death:37400000,amt_over:1000000,
+ wage_115:29500,wage_116:30900,wh_start_115:90501,nhi_rate:0.0211,nhi_min:20000,nhi_cap:10000000,
+ stk_rate:0.003,dt_rate:0.0015,etf_rate:0.001,cit_rate:0.2,cit_free:120000,und_rate:0.05
+};
+const LBL={
+ est_ex_YYY:'遺產稅免稅額（YYY年發生之繼承）',gift_ex_YYY:'贈與稅免稅額（YYY年發生之贈與，每年每人）',
+ est_b1:'遺產稅10%級距上限',est_b2:'遺產稅15%級距上限',gift_b1:'贈與稅10%級距上限',gift_b2:'贈與稅15%級距上限',
+ est_spouse:'遺產稅配偶扣除額',est_kid:'遺產稅直系卑親屬扣除額（每人，未成年每年加扣同額）',est_parent:'遺產稅父母扣除額',est_dis:'遺產稅身心障礙特別扣除額',est_funeral:'遺產稅喪葬費扣除額',
+ inc_year:'綜所稅參數適用之所得年度（民國）',inc_ex:'綜所稅每人免稅額',inc_ex70:'綜所稅70歲以上免稅額',inc_exkid:'綜所稅受扶養未成年子女免稅額',inc_std:'綜所稅標準扣除額（單身；有配偶加倍）',
+ inc_sal:'薪資所得特別扣除額',inc_sav:'儲蓄投資特別扣除額',inc_dis:'身心障礙特別扣除額',inc_k6a:'幼兒學前特別扣除額第1名',inc_k6b:'幼兒學前特別扣除額第2名以上',
+ inc_ltc:'長期照顧特別扣除額',inc_rent:'房屋租金支出特別扣除額上限',inc_edu:'教育學費特別扣除額上限',inc_basic:'每人基本生活所需費用',
+ inc_b1:'綜所稅5%級距上限',inc_b2:'綜所稅12%級距上限',inc_b3:'綜所稅20%級距上限',inc_b4:'綜所稅30%級距上限',inc_divcr:'股利可抵減稅額每戶上限',
+ land_self:'房地合一自住免稅額',land_feecap:'房地合一未提示費用推計上限',vat_goods:'小規模營業人起徵點（銷售貨物，每月）',vat_svc:'小規模營業人起徵點（銷售勞務，每月）',
+ amt_ded:'最低稅負制個人基本所得額扣除額',amt_death:'最低稅負制特定保險死亡給付免計入額（每申報戶）',amt_over:'最低稅負制海外所得計入門檻（每申報戶）',
+ wage_YYY:'每月基本工資（YYY年）',wh_start_YYY:'非固定薪資扣繳起扣標準（YYY年）',nhi_rate:'二代健保補充保險費率（小數）',nhi_min:'補充保費單次給付起扣金額',nhi_cap:'補充保費單次計費上限',
+ stk_rate:'股票證券交易稅率（小數）',dt_rate:'現股當沖證交稅率（小數）',etf_rate:'ETF受益憑證證交稅率（小數）',cit_rate:'營利事業所得稅率（小數）',cit_free:'營所稅免稅所得額',und_rate:'未分配盈餘加徵稅率（小數）'
+};
+const lbl=k=>LBL[k]||(LBL[k.replace(/\d{3}$/,'YYY')]||k).replace('YYY',k.slice(-3));
+const okKey=k=>k in D||/^(est_ex|gift_ex|wage|wh_start)_1\d\d$/.test(k);
+const PK='tw5tax.params',CK='tw5tax.check';
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let OV=load(PK)||{values:{}};
+let P={};
+const rebuild=()=>{P=Object.assign({},D,OV.values||{})};
+rebuild();
+const years=pre=>Object.keys(P).filter(k=>k.startsWith(pre+'_')).map(k=>+k.slice(-3)).sort();
+const pickYear=pre=>{const ys=years(pre),c=rocYear();let y=ys[0];for(const v of ys)if(v<=c)y=v;return y};
+const exFor=(pre,y)=>P[pre+'_'+y]??P[pre+'_'+years(pre).filter(v=>v<=y).pop()]??P[pre+'_'+years(pre)[0]];
+
+function brk(caps,rates){let d=0;return caps.concat([INF]).map((c,i)=>{if(i)d+=caps[i-1]*(rates[i]-rates[i-1]);return [c,rates[i],d]})}
+const B_EST=()=>brk([P.est_b1,P.est_b2],[.1,.15,.2]);
+const B_GIFT=()=>brk([P.gift_b1,P.gift_b2],[.1,.15,.2]);
+const B_INC=()=>brk([P.inc_b1,P.inc_b2,P.inc_b3,P.inc_b4],[.05,.12,.2,.3,.4]);
+const prog=(x,b)=>{for(const [cap,r,d] of b) if(x<=cap) return {tax:Math.max(0,x*r-d),r}};
+const wan=v=>(v/W).toLocaleString('zh-TW')+'萬';
+
+function paintParams(){
+  document.querySelectorAll('[data-p]').forEach(e=>{const v=P[e.dataset.p];e.textContent=e.dataset.u==='w'?fw(v):f0(v)});
+  for(const [sel,pre] of [['e_year','est_ex'],['g_year','gift_ex']]){
+    const s=$(sel),keep=s.value;
+    s.innerHTML=years(pre).map(y=>`<option value="${y}">${y}年（${y+1911}）${y===years(pre).slice(-1)[0]?'起':''}</option>`).join('');
+    s.value=years(pre).includes(+keep)?keep:String(pickYear(pre));
+  }
+  $('i_yr').textContent=P.inc_year;
+  $('hdr_p').textContent=`綜所稅 ${P.inc_year} 年度・遺贈稅 ${years('est_ex').join('/')} 年`;
+  $('pinfo').textContent=OV.appliedOn?`目前參數：內建 ${BUILT} 版，並於 ${OV.appliedOn} 套用 ${Object.keys(OV.values).length} 項更新。`:`目前參數：內建 ${BUILT} 版。`;
+}
+
+const GROUPS=[['所得',[['income','綜合所得稅'],['wh','扣繳'],['nhi','二代健保']]],['財產移轉',[['estate','遺產稅'],['gift','贈與稅']]],['不動產',[['land','房地合一稅'],['lvt','土地增值稅'],['house','房屋稅'],['lvtax','地價稅'],['deed','契稅']]],['金融交易',[['sec','證交稅'],['fut','期交稅']]],['公司',[['vat','營業稅'],['cit','營所稅'],['und','未分配盈餘稅'],['stamp','印花稅']]]];
+const TABS=GROUPS.flatMap(g=>g[1]);
+function show(o){
+  $('o_k').textContent=o.k||'應納稅額';$('mini_k').textContent=o.k||'應納稅額';$('mini_n').textContent=f0(o.tax)+' 元';
+  $('o_n').textContent=f0(o.tax)+' 元';
+  $('o_s').textContent=o.s||'';
+  $('o_c').innerHTML=(o.chips||[]).map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  $('o_t').innerHTML=(o.rows||[]).map(([a,b,t])=>`<tr${t?' class="t"':''}><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+  $('o_b').innerHTML=o.bars||'';
+  $('o_note').innerHTML=(o.notes||[]).map(n=>`<p>${esc(n)}</p>`).join('');
+}
+function bars(b,net){
+  const top=b[b.length-2][0]*1.25;let lo=0;
+  return '<div class="u">稅率級距與你的位置</div>'+b.map(([cap,r])=>{
+    const hi=cap===INF?top:cap;const hit=net>lo&&net<=cap;
+    const fill=net<=lo?0:Math.min(1,(Math.min(net,hi)-lo)/(hi-lo));
+    const lab=cap===INF?`超過 ${wan(lo)}`:`${wan(lo)}–${wan(cap)}`;lo=cap;
+    return `<div class="bar${hit?' hit':''}"><b>${Math.round(r*100)}%</b><i><em style="width:${(fill*100).toFixed(1)}%"></em><s>${esc(lab)}</s></i></div>`;
+  }).join('');
+}
+
+const calc={
+estate(){
+  const y=+$('e_year').value;const ex=exFor('est_ex',y);
+  const tot=num('e_total')*W, oth=num('e_other')*W;
+  const sp=chk('e_sp')?P.est_spouse:0, kid=(num('e_kid')+num('e_kidy'))*P.est_kid;
+  const par=num('e_par')*P.est_parent, dis=num('e_dis')*P.est_dis, sib=num('e_sib')*P.est_kid, fun=P.est_funeral;
+  const ded=sp+kid+par+dis+sib+fun+oth;
+  const b=B_EST();const net=Math.max(0,tot-ex-ded);const {tax,r}=prog(net,b);
+  return {tax,s:`課稅遺產淨額 ${fw(net)}，適用 ${r*100}% 級距`,
+    chips:[[fw(ex),'免稅額'],[fw(ded),'扣除額合計'],[tot?((tax/tot)*100).toFixed(2)+'%':'0%','有效稅率']],
+    rows:[['遺產總額',fw(tot)],['− 免稅額（'+y+'年）',fw(ex)],['− 配偶扣除額',fw(sp)],['− 直系卑親屬（含未成年加扣）',fw(kid)],['− 父母扣除額',fw(par)],['− 身心障礙扣除額',fw(dis)],['− 兄弟姊妹、祖父母',fw(sib)],['− 喪葬費扣除額',fw(fun)],['− 其他扣除額',fw(oth)],['課稅遺產淨額',fw(net),1],['應納遺產稅',f0(tax)+' 元',1]],
+    bars:bars(b,net),
+    notes:[`10% 至 ${wan(P.est_b1)}；15% 至 ${wan(P.est_b2)}；超過者 20%。`,'死亡前2年內贈與配偶、繼承人及其配偶之財產須併入遺產總額；拋棄繼承者不得扣除。']};
+},
+gift(){
+  const y=+$('g_year').value;const ex=exFor('gift_ex',y);
+  const amt=num('g_amt')*W, nx=num('g_ex')*W, ded=num('g_ded')*W, prev=num('g_prev')*W, paid=num('g_paid')*W;
+  const thisNet=Math.max(0,amt-nx-ded);const yr=prev+thisNet;const net=Math.max(0,yr-ex);
+  const b=B_GIFT();const {tax:all,r}=prog(net,b);const tax=Math.max(0,all-paid);
+  return {k:'本次應納贈與稅',tax,s:`全年課稅贈與淨額 ${fw(net)}，適用 ${r*100}% 級距`,
+    chips:[[fw(ex),'年度免稅額'],[fw(Math.max(0,ex-yr)),'今年剩餘免稅額'],[f0(all),'全年應納稅額']],
+    rows:[['本次贈與金額',fw(amt)],['− 不計入贈與總額',fw(nx)],['− 扣除額',fw(ded)],['本次贈與淨額',fw(thisNet)],['＋ 本年先前贈與淨額',fw(prev)],['− 年度免稅額（'+y+'年）',fw(ex)],['全年課稅贈與淨額',fw(net),1],['全年應納稅額',f0(all)+' 元'],['− 本年已繳稅額',f0(paid)+' 元'],['本次應納贈與稅',f0(tax)+' 元',1]],
+    bars:bars(b,net),
+    notes:[`10% 至 ${wan(P.gift_b1)}；15% 至 ${wan(P.gift_b2)}；超過者 20%。`,'贈與超過免稅額者，應於贈與行為發生後30日內申報。夫妻各有一份免稅額。']};
+},
+land(){
+  const sell=num('l_sell')*W, cost=num('l_cost')*W, lvi=num('l_lvi')*W;
+  const feeRaw=$('l_fee').value.trim();const fee=feeRaw===''?Math.min(sell*.03,P.land_feecap):num('l_fee')*W;
+  const yr=num('l_yr'), res=$('l_res').value, cs=$('l_case').value;
+  const gain=sell-cost-fee-lvi;const base=Math.max(0,gain);let rate,ex=0,why;
+  if(res==='n'){rate=yr<=2?.45:.35;why=yr<=2?'非居住者持有2年內':'非居住者持有超過2年';}
+  else if(cs==='self'){rate=.10;ex=P.land_self;why=`自住房地優惠：${wan(P.land_self)}內免稅，超過部分10%`;}
+  else if(cs==='inv'&&yr<=5){rate=.20;why='非自願因素或都更危老等，5年內適用20%';}
+  else if(yr<=2){rate=.45;why='持有2年以內';}
+  else if(yr<=5){rate=.35;why='持有超過2年未逾5年';}
+  else if(yr<=10){rate=.20;why='持有超過5年未逾10年';}
+  else {rate=.15;why='持有超過10年';}
+  const taxable=Math.max(0,base-ex);const tax0=taxable*rate;
+  const rb=chk('l_rb')&&res==='r'&&tax0>0;const nw=num('l_new')*W;
+  const ratio=rb&&sell>0?Math.min(1,nw/sell):0;const refund=tax0*ratio;const tax=tax0-refund;
+  const rows=[['成交價額',fw(sell)],['− 原始取得成本',fw(cost)],['− 出售費用'+(feeRaw===''?'（3%推計）':''),fw(fee)],['− 土地漲價總數額',fw(lvi)],['房地交易所得',fw(gain),1],['− 自住免稅額',fw(ex)],['課稅所得',fw(taxable)],['× 稅率',rate*100+'%'],['應納房地合一稅',f0(tax0)+' 元',1]];
+  const notes=[];
+  if(rb){rows.push(['重購退稅比例（新屋價 ÷ 舊屋售價，上限100%）',(ratio*100).toFixed(1)+'%'],['− 可退還稅額',f0(refund)+' 元'],['退稅後實際負擔',f0(tax)+' 元',1]);
+    notes.push(nw>=sell?'新屋價格不低於舊屋售價，已繳房地合一稅可全額退還。':`新屋價格低於舊屋售價，依比例退還 ${(ratio*100).toFixed(1)}%。`,'重購退稅須新舊屋皆由本人、配偶或未成年子女設籍居住，舊屋出售前1年無出租營業，且重購後5年內不得改作其他用途或再移轉，否則追繳。先購後售者，出售後申報時一併申請；先售後購者，於重購完成後申請退稅。','土地增值稅另有重購退稅規定，須另向地方稅務局申請。');}
+  else if(chk('l_rb')&&res!=='r')notes.push('非境內居住者不適用重購退稅。');
+  return {k:rb?'重購退稅後實際稅負':'應納稅額',tax,s:`${why}，稅率 ${rate*100}%`+(rb?`；退稅 ${f0(refund)} 元`:''),rows,notes:notes.concat(
+[gain<0?'交易損失不必繳稅，可自往後3年內之房地交易所得中減除。':'應於完成所有權移轉登記日之次日起30日內申報繳納。','自住優惠須本人、配偶或未成年子女設籍並居住連續滿6年、無出租營業，且6年內限用一次。','繼承取得者，持有期間可合併被繼承人之持有期間（受贈不合併）。']),
+    chips:[[fw(gain),gain<0?'交易損失':'交易所得'],[rate*100+'%','適用稅率'],rb?[f0(refund),'重購可退稅額']:[sell?((tax/sell)*100).toFixed(2)+'%':'0%','占成交價']]};
+},
+income(){
+  const mar=chk('i_mar');
+  const s1=num('i_sal1'),s2=mar?num('i_sal2'):0,int=num('i_int'),oth=num('i_oth'),int2=mar?num('i_int2'):0,oth2=mar?num('i_oth2'):0,div=num('i_div');
+  const s70=chk('i_s70'),p70=mar&&chk('i_p70');const o70=(s70?1:0)+(p70?1:0);const self=(mar?2:1)-o70;
+  const npers=(mar?2:1)+num('i_dep')+num('i_dep70')+num('i_kid')+num('i_odep');
+  const exA=(self+num('i_dep')+num('i_odep'))*P.inc_ex+(o70+num('i_dep70'))*P.inc_ex70+num('i_kid')*P.inc_exkid;
+  const exSelf=s70?P.inc_ex70:P.inc_ex, exSp=mar?(p70?P.inc_ex70:P.inc_ex):0;
+  const std=P.inc_std*(mar?2:1);const item=num('i_item');const gen=Math.max(std,item);
+  const salSelf=Math.min(s1,P.inc_sal),salSp=Math.min(s2,P.inc_sal),salD=salSelf+salSp;
+  const savO=Math.min(int,P.inc_sav),savSp=Math.min(int2,P.inc_sav-savO),savD=savO+savSp;
+  const k6=num('i_k6');const k6D=k6>0?P.inc_k6a+(k6-1)*P.inc_k6b:0;
+  const pdis=mar&&chk('i_pdis'),pltc=mar&&chk('i_pltc');
+  const disD=((chk('i_sdis')?1:0)+(pdis?1:0)+num('i_ddis'))*P.inc_dis, ltcD=((chk('i_sltc')?1:0)+(pltc?1:0)+num('i_dltc'))*P.inc_ltc, rentD=Math.min(num('i_rent'),P.inc_rent), eduD=num('i_edu')*P.inc_edu;
+  const ovs=num('a_ovs'),ovp=num('a_ovp'),dth=num('a_dth'),insO=num('a_ins'),unl=num('a_unl'),ncd=num('a_ncd'),invc=num('a_inv');
+  const b=B_INC();
+  const MN={all:'全部合併計稅',ss:'本人薪資分開計稅',sp:'配偶薪資分開計稅',ap:'配偶各類所得分開計稅'};
+  const ev=(meth,dm,cond)=>{
+    const gross=s1+s2+int+oth+int2+oth2+(dm==='c'?div:0);
+    const kRL=cond?k6D+ltcD+rentD:0;
+    const sp=salD+savD+disD+eduD+kRL;
+    const blc=Math.max(0,P.inc_basic*npers-(exA+gen+sp-salD));
+    let sepInc=0,sepEx=0,sepD=0;
+    if(meth==='ss'){sepInc=s1;sepEx=exSelf;sepD=salSelf}
+    else if(meth==='sp'){sepInc=s2;sepEx=exSp;sepD=salSp}
+    else if(meth==='ap'){sepInc=s2+int2+oth2;sepEx=exSp;sepD=salSp+savSp+(pdis?P.inc_dis:0)+(cond&&pltc?P.inc_ltc:0)}
+    const sepNet=Math.max(0,sepInc-sepEx-sepD);
+    const pA=meth==='all'?{tax:0,r:0}:prog(sepNet,b);
+    const restNet=Math.max(0,gross-sepInc-(exA-sepEx)-gen-(sp-sepD)-blc);
+    const spDis=meth==='ap'&&pdis?P.inc_dis:0,spLtc=meth==='ap'&&cond&&pltc?P.inc_ltc:0;
+    const pB=prog(restNet,b);
+    const sep28=dm==='s'?div*.28:0;
+    const taxGen=pA.tax+pB.tax+sep28;
+    const credit=dm==='c'?Math.min(div*.085,P.inc_divcr):0;
+    const net=sepNet+restNet;
+    const over=ovs>=P.amt_over?ovs:0;
+    const ins=Math.max(0,dth-P.amt_death)+insO;
+    const base=net+(dm==='s'?div:0)+over+ins+unl+ncd;
+    const genTax=Math.max(0,taxGen-invc);
+    const basicTax=base>P.amt_ded?(base-P.amt_ded)*.2:0;
+    const diff=Math.max(0,basicTax-genTax);
+    const fcr=base>0?Math.min(ovp,diff*over/base):0;
+    const amt=Math.max(0,diff-fcr);
+    const fin=genTax-credit+amt;
+    return {spDis,spLtc,meth,dm,gross,kRL,blc,sepInc,sepEx,sepD,sepNet,pA,restNet,pB,sep28,taxGen,credit,net,over,ins,base,genTax,basicTax,fcr,amt,fin,rmax:Math.max(pA.r,pB.r)};
+  };
+  const pick=(meth,dm)=>{let a=ev(meth,dm,true);if((k6D+ltcD+rentD)>0&&(a.rmax>=.2||dm==='s'||a.base>P.amt_ded)){a=ev(meth,dm,false);a.lost=1}return a};
+  const smSel=$('i_sm').value,dmSel=$('i_dm').value;
+  const meths=!mar?['all']:smSel==='a'?['all','ss','sp','ap']:[smSel];
+  const dms=dmSel==='a'?['c','s']:[dmSel];
+  const cands=[];for(const m of meths)for(const d of dms)cands.push(pick(m,d));
+  const R=cands.reduce((x,y)=>y.fin<x.fin-0.5?y:x);
+  const rows=[];
+  if(R.meth!=='all'){
+    const who=R.meth==='ss'?'本人':'配偶',what=R.meth==='ap'?'各類所得':'薪資所得';
+    const sd=R.sepD-R.spDis-R.spLtc;rows.push([`${who}${what}（分開計稅）`,f0(R.sepInc)],[`− ${who}免稅額`,f0(R.sepEx)+(R.sepEx>P.inc_ex?'（70歲）':'')],[`− ${who}薪資`+(R.meth==='ap'?'及儲蓄投資':'')+'特別扣除',f0(sd)]);
+    if(R.spDis)rows.push([`− ${who}身心障礙特別扣除`,f0(R.spDis)]);if(R.spLtc)rows.push([`− ${who}長期照顧特別扣除`,f0(R.spLtc)]);
+    rows.push(['分開計稅所得淨額',f0(R.sepNet),1],[`分開計稅稅額（${R.pA.r*100}%）`,f0(R.pA.tax)]);
+  }
+  rows.push([(R.meth==='all'?'綜合所得總額':'其餘所得總額')+(R.dm==='c'?'（含股利）':''),f0(R.gross-R.sepInc)],['− 免稅額',f0(exA-R.sepEx)],['− '+(item>std?'列舉':'標準')+'扣除額',f0(gen)],['− 薪資、儲蓄投資特別扣除',f0(salD+savD-(R.sepD-R.spDis-R.spLtc))],['− 身障、教育學費特別扣除',f0(disD-R.spDis+eduD)],['− 幼兒學前、長照、租金',f0(R.kRL-R.spLtc)],['− 基本生活費差額',f0(R.blc)],[R.meth==='all'?'綜合所得淨額':'其餘所得淨額',f0(R.restNet),1],[`累進稅額（${R.pB.r*100}%）`,f0(R.pB.tax)]);
+  if(R.dm==='s')rows.push(['＋ 股利分開計稅 28%',f0(R.sep28)]);
+  if(invc)rows.push(['− 投資抵減稅額',f0(Math.min(invc,R.taxGen))]);
+  rows.push(['一般所得稅額',f0(R.genTax),1],['基本所得額',f0(R.base)],[`基本稅額（扣除 ${wan(P.amt_ded)} 後 × 20%）`,f0(R.basicTax)]);
+  if(R.fcr)rows.push(['− 海外已納稅額扣抵',f0(R.fcr)]);
+  rows.push(['＋ 應補繳基本稅額',f0(R.amt)]);
+  if(R.dm==='c')rows.push(['− 股利可抵減稅額',f0(R.credit)]);
+  rows.push([R.fin<0?'應退稅額':'應納稅額合計',f0(Math.abs(R.fin))+' 元',1]);
+  const notes=[`${P.inc_year}年度級距：${wan(P.inc_b1)}以下5%、${wan(P.inc_b2)}12%、${wan(P.inc_b3)}20%、${wan(P.inc_b4)}30%、以上40%。基本生活費每人${f0(P.inc_basic)}元。`];
+  if(R.amt>0)notes.push('基本稅額高於一般所得稅額，須補繳差額。基本所得額已計入海外所得、特定保險給付、未上市櫃股票交易所得、非現金捐贈'+(R.dm==='s'?'及分開計稅之股利':'')+'。');
+  else if(R.base>P.amt_ded)notes.push('基本所得額超過扣除額，須填報個人所得基本稅額申報表，但基本稅額未高於一般所得稅額，免補繳。');
+  if(R.lost)notes.push('適用稅率達20%以上、股利採28%分開計稅或基本所得額逾扣除額，幼兒學前、長照、房屋租金特別扣除額不得減除，已自動排除。');
+  if(R.fin<0)notes.push(`股利可抵減稅額大於應納稅額，差額可退還（每戶上限${f0(P.inc_divcr)}元）。`);
+  if(R.meth==='ap')notes.push('已依所得稅法第15條自動分配：配偶的免稅額、薪資、身障、長照特別扣除額由配偶各類所得減除；儲蓄投資特別扣除額27萬元先由本人及受扶養親屬的利息減除，剩餘才給配偶；其餘免稅額與扣除額歸入其餘所得合併計算。');
+  else if(R.meth!=='all')notes.push('薪資分開計稅者只能減除自己的免稅額與薪資特別扣除額，其身障、長照等扣除額已自動歸入其餘所得減除。');
+  const all=s1+s2+int+oth+int2+oth2+div;
+  let cmp='';
+  if(cands.length>1){const mx=Math.max(...cands.map(c=>Math.max(1,c.fin)));
+    cmp='<div class="u">各種計稅方式比較（應納稅額）</div>'+cands.map(c=>`<div class="bar${c===R?' hit':''}"><b>${c===R?'最省':''}</b><i><em style="width:${(Math.max(0,c.fin)/mx*100).toFixed(1)}%"></em><s>${esc(MN[c.meth]+'・股利'+(c.dm==='c'?'合併':'28%'))}：${f0(c.fin)}</s></i></div>`).join('');}
+  return {k:R.fin<0?'應退稅額':'應納稅額',tax:Math.abs(R.fin),s:`${MN[R.meth]}、股利${R.dm==='c'?'合併計稅':'分開計稅'}最省`+(R.amt>0?'；含最低稅負':''),
+    chips:[[R.rmax*100+'%','邊際稅率'],[f0(R.amt),'最低稅負補繳'],[all?((Math.max(0,R.fin)/all)*100).toFixed(2)+'%':'0%','有效稅率']],
+    rows,bars:cmp+bars(b,R.restNet),notes};
+},
+
+lvt(){
+  const dec=num('t_dec')*W,prev=num('t_prev')*W,cpi=num('t_cpi')||100,imp=num('t_imp')*W,yr=num('t_yr'),self=chk('t_self'),rb=chk('t_rb'),nw=num('t_new')*W;
+  const adj=prev*cpi/100;const inc=Math.max(0,dec-adj-imp);const m=adj>0?inc/adj:0;
+  const [r2,a2,r3,a3,cut]=yr>40?[.26,.06,.32,.18,'40%']:yr>30?[.27,.07,.34,.21,'30%']:yr>20?[.28,.08,.36,.24,'20%']:[.3,.1,.4,.3,''];
+  let tax,why;
+  if(self){tax=inc*.1;why='自用住宅用地稅率 10%'}
+  else if(m<1){tax=inc*.2;why='漲價未達1倍，稅率 20%'}
+  else if(m<2){tax=inc*r2-adj*a2;why=`漲價1倍以上未達2倍，第2級 ${Math.round(r2*100)}%`}
+  else{tax=inc*r3-adj*a3;why=`漲價2倍以上，第3級 ${Math.round(r3*100)}%`}
+  tax=Math.max(0,tax);
+  const refund=rb?Math.min(tax,Math.max(0,nw-(dec-tax))):0;
+  const rows=[['申報移轉現值',fw(dec)],['前次移轉現值 × 物價指數 '+cpi+'%',fw(adj)],['− 改良費用等',fw(imp)],['土地漲價總數額',fw(inc),1],['漲價倍數',m.toFixed(2)+' 倍'],['應納土地增值稅',f0(tax)+' 元',1]];
+  const notes=[];
+  if(cut&&!self)notes.push(`持有超過${yr>40?40:yr>30?30:20}年，超過20%部分減徵 ${cut}。`);
+  if(rb){rows.push(['重購退稅（新地價 −（原售地價 − 已繳稅））',f0(refund)+' 元'],['退稅後實際負擔',f0(tax-refund)+' 元',1]);notes.push('重購退稅：出售自用住宅用地後2年內重購自用住宅用地（先購後售亦可），新購土地地價超過原出售地價扣除所繳土增稅後之餘額者，退還差額；重購後5年內不得改作他用或再移轉。')}
+  notes.push('一生一次：設籍、出售前1年無出租營業、都市土地3公畝或非都市7公畝內。一生一屋：另須都市1.5公畝或非都市3.5公畝內、本人配偶未成年子女無其他房屋、持有並設籍滿6年。','依土地稅法第33條：第2級 = 漲價總數額 × 稅率 − 調整後原地價 × 累進差額率。');
+  return {tax:tax-refund,k:rb?'退稅後實際負擔':'應納稅額',s:why,chips:[[fw(inc),'漲價總數額'],[m.toFixed(2)+'倍','漲價倍數'],[dec?((tax/dec)*100).toFixed(2)+'%':'0%','占申報現值']],rows,notes};
+},
+house(){
+  const v=num('h_val'),r=num('h_rate'),mo=Math.min(12,Math.max(0,num('h_mon')));
+  const tax=v*r/100*mo/12;
+  return {tax,s:`稅率 ${r}%，課稅 ${mo} 個月`,chips:[[f0(v),'課稅現值'],[r+'%','稅率'],[f0(v*r/100),'全年稅額']],
+    rows:[['房屋課稅現值',f0(v)],['× 稅率',r+'%'],['× 課稅月數 ÷ 12',mo+' / 12'],['應納房屋稅',f0(tax)+' 元',1]],
+    notes:['課稅期間為前一年7月1日至當年6月30日，每年5月開徵。','全國單一自住1%須本人、配偶及未成年子女全國僅1戶、設籍且現值在縣市標準內；全國3戶內自住1.2%。','一般非自住住家用依全國持有戶數適用各縣市差別稅率2%–4.8%，請依房屋所在縣市自治條例調整稅率。']};
+},
+lvtax(){
+  const v=num('v2_val'),use=$('v2_use').value,S=num('v2_start')||1;
+  let tax,why,bar='';
+  if(use==='self'){tax=v*.002;why='自用住宅用地 2‰'}
+  else if(use==='pub'){tax=v*.006;why='公共設施保留地 6‰'}
+  else if(use==='ind'){tax=v*.01;why='特別用地 10‰'}
+  else{const b=brk([S,6*S,11*S,16*S,21*S],[.01,.015,.025,.035,.045,.055]);const p=prog(v,b);tax=p.tax;why=`一般用地累進，最高適用 ${(p.r*1000).toFixed(0)}‰`;
+    let lo=0;bar='<div class="u">累進級距（倍數為累進起點地價）</div>'+b.map(([cap,r],i)=>{const hi=cap===INF?25*S:cap;const hit=v>lo&&v<=cap;const fill=v<=lo?0:Math.min(1,(Math.min(v,hi)-lo)/(hi-lo));const lab=['起點以下','超過未達5倍','5–10倍','10–15倍','15–20倍','20倍以上'][i];lo=cap;return `<div class="bar${hit?' hit':''}"><b>${(r*1000).toFixed(0)}‰</b><i><em style="width:${(fill*100).toFixed(1)}%"></em><s>${lab}</s></i></div>`}).join('')}
+  return {tax,s:why,chips:[[f0(v),'課稅地價'],[v?((tax/v)*1000).toFixed(2)+'‰':'0','平均稅率'],[f0(S),'累進起點']],
+    rows:[['課稅地價總額',f0(v)],['適用',why],['應納地價稅',f0(tax)+' 元',1]],bars:bar,
+    notes:['每年11月開徵，以8月31日為納稅義務基準日。','累進起點地價為各縣市7公畝之平均地價，請查所在縣市地方稅務局公告。','自用住宅用地須設籍、無出租營業，都市土地3公畝、非都市7公畝內，本人配偶及未成年子女以一處為限，並須申請。']};
+},
+deed(){
+  const v=num('d_val'),t=$('d_type'),r=parseFloat(t.value);const tax=v*r/100;
+  return {tax,s:t.options[t.selectedIndex].text,chips:[[f0(v),'契價'],[r+'%','稅率'],[f0(tax),'契稅']],
+    rows:[['契價',f0(v)],['× 稅率',r+'%'],['應納契稅',f0(tax)+' 元',1]],
+    notes:['應於不動產移轉契約成立之日起30日內申報。','買賣、典權、占有由取得人繳納；贈與由受贈人繳納；交換、分割由交換人或分割人繳納。','已開徵土地增值稅區域之土地免徵契稅。']};
+},
+stamp(){
+  const t=$('s_type').value,a=num('s_amt'),c=Math.max(1,num('s_cnt'));
+  const r={rcpt:.004,bid:.001,con:.001,re:.001}[t];const each=t==='mov'?12:Math.floor(a*r);const tax=each*c;
+  return {tax,s:t==='mov'?'買賣動產契據每件12元':`稅率 ${r*1000}‰`,chips:[[f0(each),'每件稅額'],[String(c),'件數'],[f0(tax),'合計']],
+    rows:[['憑證金額',t==='mov'?'—':f0(a)],['每件稅額',f0(each)],['× 件數',String(c)],['應納印花稅',f0(tax)+' 元',1]],
+    notes:['銀錢收據指收到款項之收據；營業人開立之統一發票免貼印花。','不動產契據以立契時房屋評定現值與土地公告現值合計計算。','可貼用印花稅票，或於稅額達一定金額時開立繳款書繳納。']};
+},
+sec(){
+  const a=num('x_amt'),t=$('x_type').value,buy=num('x_buy'),disc=num('x_fee');
+  const r={stk:P.stk_rate,dt:P.dt_rate,etf:P.etf_rate,bond:0}[t];const tax=Math.floor(a*r);
+  const fee=x=>x>0?Math.max(20,Math.floor(x*0.001425*disc)):0;const fs=fee(a),fb=fee(buy);
+  const rows=[['賣出成交金額',f0(a)],['× 稅率',(r*1000)+'‰'],['證券交易稅',f0(tax)+' 元',1],['賣出手續費',f0(fs)]];
+  if(buy>0)rows.push(['買進成交金額',f0(buy)],['買進手續費',f0(fb)],['淨損益（扣稅費後）',f0(a-buy-fs-fb-tax)+' 元',1]);
+  return {tax,s:`稅率 ${(r*1000)}‰`+(t==='bond'?'（停徵）':''),chips:[[f0(tax),'證交稅'],[f0(fs+fb),'手續費合計'],[buy>0?f0(a-buy-fs-fb-tax):'—','淨損益']],rows,
+    notes:['現股當沖證交稅減半為1.5‰，實施至116年12月31日。','公司債、金融債及被動式債券ETF停徵證交稅至115年底；延長至125年底並納入主動式債券ETF之修法於115年10月經行政院通過，請留意立法進度。','手續費以0.1425%乘折數估算，每筆最低20元，實際依券商規定。']};
+},
+fut(){
+  const t=$('f_type').value,a=num('f_amt'),n=Math.max(0,num('f_lots')),rt=chk('f_rt');
+  const r={idx:2e-5,cp:1.25e-7,gb:1.25e-6,gold:2.5e-6,opt:1e-3}[t];const per=Math.max(a>0?1:0,Math.round(a*r));const tax=per*n*(rt?2:1);
+  return {tax,s:`每口每邊 ${f0(per)} 元`,chips:[[f0(per),'每口單邊'],[String(n*(rt?2:1)),'計稅口次'],[f0(tax),'合計']],
+    rows:[[t==='opt'?'每口權利金':'每口契約價值',f0(a)],['× 稅率',t==='opt'?'千分之1':t==='idx'?'十萬分之2':t==='gold'?'百萬分之2.5':t==='gb'?'百萬分之1.25':'百萬分之0.125'],['每口單邊稅額',f0(per)],['× 口數'+(rt?' × 2（來回）':''),String(n*(rt?2:1))],['期貨交易稅',f0(tax)+' 元',1]],
+    notes:['期貨交易稅於買賣雙方各自課徵，由期貨商代徵。','選擇權到期履約時，另按履約價值依期貨稅率課徵。']};
+},
+wh(){
+  const res=$('w_res').value,t=$('w_type').value,a=num('w_amt');const y=rocYear();const wage=exFor('wage',y),start=exFor('wh_start',y);
+  let r=0,tax=0,why='',free=false;
+  if(res==='r'){
+    if(t==='sal'){r=.05;tax=a*r;if(tax<=2000){free=true;why='每月應扣稅額未超過2,000元，免扣繳'}}
+    else if(t==='bon'){r=.05;if(a<start){free=true;why=`每次給付未達起扣標準 ${f0(start)} 元，免扣繳`}else tax=a*r}
+    else if(t==='div'){free=true;why='居住者股利免扣繳，併入綜所稅申報'}
+    else if(t==='ret'){r=.06;tax=a*r}
+    else if(t==='intb'){r=.1;tax=a*r}
+    else{r=.1;tax=a*r;if(tax<=2000){free=true;why='每次應扣稅額未超過2,000元，免扣繳'}}
+  }else{
+    if(t==='sal'){r=a<=wage*1.5?.06:.18;why=a<=wage*1.5?`全月薪資未超過基本工資1.5倍（${f0(wage*1.5)}元），6%`:'全月薪資超過基本工資1.5倍，18%'}
+    else r={bon:.18,ret:.18,div:.21,intb:.15}[t]||.2;
+    tax=a*r;if(t==='prof'&&a<=5000){free=true;why='稿費等每次給付5,000元以下得免扣繳'}
+  }
+  if(free)tax=0;
+  return {k:'應扣繳稅額',tax,s:why||`扣繳率 ${Math.round(r*100)}%`,chips:[[f0(a),'給付金額'],[Math.round(r*100)+'%','扣繳率'],[f0(a-tax),'實付金額']],
+    rows:[['給付金額',f0(a)],['扣繳率',free?'免扣繳':Math.round(r*100)+'%'],['應扣繳稅額',f0(tax)+' 元',1],['實際給付',f0(a-tax)+' 元']],
+    notes:[`${y}年基本工資 ${f0(wage)} 元；非固定薪資起扣標準 ${f0(start)} 元。`,'固定月薪亦可選擇填「免稅額申報表」依薪資所得扣繳稅額表查表扣繳。','居住者應於給付日次月10日前繳納，次年1月底前申報扣繳憑單；非居住者於給付日起10日內繳納。']};
+},
+nhi(){
+  const t=$('n_type').value,a=num('n_amt'),ins=num('n_ins'),prev=num('n_prev');const R=P.nhi_rate;const wage=exFor('wage',rocYear());
+  let base=0,why='';
+  if(t==='bonus'){const thr=4*ins;base=Math.max(0,Math.min(a,prev+a-thr));why=`全年累計 ${f0(prev+a)}，超過投保金額4倍（${f0(thr)}）部分計費`}
+  else if(t==='pt'){base=a>=wage?a:0;why=a>=wage?'兼職薪資達基本工資，全額計費':`未達基本工資 ${f0(wage)} 元，免扣`}
+  else if(t==='emp'){base=Math.max(0,a-ins);why='（每月薪資總額 − 受僱者投保金額總額）計費'}
+  else{base=a>=P.nhi_min?Math.min(a,P.nhi_cap):0;why=a>=P.nhi_min?`單次給付達 ${f0(P.nhi_min)} 元，計費上限 ${f0(P.nhi_cap)} 元`:`單次給付未達 ${f0(P.nhi_min)} 元，免扣`}
+  const fee=Math.round(base*R);
+  return {k:'補充保險費',tax:fee,s:why,chips:[[f0(base),'計費金額'],[(R*100).toFixed(2)+'%','費率'],[f0(a-fee),'實付金額']],
+    rows:[['給付金額',f0(a)],['計費金額',f0(base)],['× 費率',(R*100).toFixed(2)+'%'],['補充保險費',f0(fee)+' 元',1]],
+    notes:['以雇主或自營業主身分投保者、第2類及第3類被保險人等，部分項目另有規定；低收入戶、中低收入戶、領身障證明者等可免扣取。','衛福部曾研議改採全年累計結算並提高上限，行政院已指示暫緩，目前仍採單次給付計算。']};
+},
+cit(){
+  const inc=num('c_inc'),mo=Math.min(12,Math.max(1,num('c_mon')||12)),cr=num('c_cr'),pre=num('c_pre');
+  const ann=inc*12/mo;let t=0,why;
+  if(ann<=P.cit_free){why=`全年所得額 ${f0(P.cit_free)} 元以下免稅`}
+  else{const full=ann*P.cit_rate,half=(ann-P.cit_free)/2;t=Math.min(full,half);why=half<full?'適用超過12萬元部分減半之上限':`稅率 ${P.cit_rate*100}%`}
+  const tax=t*mo/12;const after=Math.max(0,tax-cr);const due=after-pre;
+  return {k:due<0?'應退稅額':'應補稅額',tax:Math.abs(due),s:why,chips:[[f0(tax),'應納稅額'],[inc?((tax/inc)*100).toFixed(2)+'%':'0%','有效稅率'],[f0(pre),'已暫繳扣繳']],
+    rows:[['課稅所得額',f0(inc)],...(mo<12?[['換算全年所得',f0(ann)]]:[]),['應納稅額'+(mo<12?'（按月數比例）':''),f0(tax)],['− 投資抵減',f0(Math.min(cr,tax))],['− 暫繳及扣繳稅額',f0(pre)],[due<0?'應退稅額':'應自行繳納',f0(Math.abs(due))+' 元',1]],
+    notes:['課稅所得12萬元以下免稅；超過者稅額不超過超過12萬元部分之半數。','每年5月申報上年度所得；9月需辦理暫繳（上年度應納稅額之1/2或按當年度前6個月試算）。']};
+},
+und(){
+  const base=num('u_np')+num('u_adj')-num('u_lr')-num('u_dist')-num('u_oth');const tax=Math.max(0,base)*P.und_rate;
+  return {tax,s:`未分配盈餘 × ${P.und_rate*100}%`,chips:[[f0(Math.max(0,base)),'未分配盈餘'],[P.und_rate*100+'%','稅率'],[f0(tax),'稅額']],
+    rows:[['本期稅後淨利',f0(num('u_np'))],['± 調整項目',f0(num('u_adj'))],['− 法定盈餘公積',f0(num('u_lr'))],['− 已分配盈餘',f0(num('u_dist'))],['− 其他減除',f0(num('u_oth'))],['未分配盈餘',f0(Math.max(0,base)),1],['應加徵稅額',f0(tax)+' 元',1]],
+    notes:['以盈餘所屬年度之次年度結束前之分配數為減除，於再次年度5月申報（例：114年度盈餘於116年5月申報）。','獨資、合夥組織及符合規定之中小企業不適用。']};
+},
+vat(){
+  const t=$('v_type').value;$('v_gen').style.display=t==='g'?'':'none';$('v_sp').style.display=t==='g'?'none':'';
+  $('v_kind').closest('.f').style.display=t==='sm'?'':'none';$('v_cred').closest('.f').style.display=(t==='sm'||t==='agr')?'':'none';
+  if(t==='g'){
+    const raw=num('v_sale');const sale=chk('v_inc')?raw/1.05:raw;const out=sale*.05;const inp=num('v_in')+num('v_carry');const d=out-inp;
+    return {k:d<0?'本期累積留抵稅額':'本期應納稅額',tax:Math.abs(d),s:'銷項稅額 − 進項稅額',
+      chips:[[f0(sale),'未稅銷售額'],[f0(out),'銷項稅額'],[f0(inp),'可扣抵稅額']],
+      rows:[['銷售額'+(chk('v_inc')?'（含稅換算未稅）':''),f0(sale)],['銷項稅額 5%',f0(out)],['− 進項稅額',f0(num('v_in'))],['− 上期累積留抵',f0(num('v_carry'))],[d<0?'留抵下期':'應納稅額',f0(Math.abs(d))+' 元',1]],
+      notes:['每二個月為一期，於次期開始15日內申報。含稅價 ÷ 1.05 為未稅銷售額。','外銷適用零稅率，進項稅額可申請退還；免稅銷售之進項稅額不得扣抵。']};
+  }
+  const R={sm:.01,agr:.001,bk:.05,fin:.02,re:.01,nc:.15,bar:.25}[t];
+  const q=num('v_q');let tax=q*R;const notes=[];const rows=[['銷售額',f0(q)],['× 稅率',(R*100)+'%'],['稅額',f0(q*R)]];
+  if(t==='sm'||t==='agr'){
+    const cr=num('v_cred')*.1;tax=Math.max(0,tax-cr);rows.push(['− 進項稅額×10%',f0(cr)]);
+    if(t==='sm'){const th=$('v_kind').value==='goods'?P.vat_goods:P.vat_svc;
+      if(q/3<th){tax=0;rows.push(['月平均未達起徵點','免徵'])}
+      notes.push(`起徵點：銷售貨物每月 ${f0(P.vat_goods)} 元、銷售勞務每月 ${f0(P.vat_svc)} 元。目前月平均 ${f0(q/3)} 元。`)}
+    notes.push('由國稅局按季查定，於1、4、7、10月寄發繳款書。');
+  } else notes.push('特種稅額營業人每期（二個月）申報；銀行、保險業經營非專屬本業之銷售額，適用一般5%稅額。');
+  rows.push(['應納稅額',f0(tax)+' 元',1]);
+  return {tax,s:`適用稅率 ${R*100}%`,chips:[[f0(q),'銷售額'],[R*100+'%','稅率'],[f0(tax),'稅額']],rows,notes};
+}
+};
+
+/* ---------- 計算公式 ---------- */
+const pm=r=>(r*1000).toFixed(r*1000%1?1:0)+'‰';
+const pc=r=>+(r*100).toFixed(4)+'%';
+const btab=(b,unit,lab)=>({t:[[lab||'課稅淨額','稅率','累進差額']].concat((()=>{let lo=0;return b.map(([c,r,d])=>{const row=[c===INF?`超過 ${unit(lo)}`:`${lo?unit(lo)+' 至 ':''}${unit(c)}${lo?'':' 以下'}`,pc(r),f0(d)];lo=c;return row})})())});
+const FX={
+income:()=>[
+ ['綜合所得淨額',['綜合所得總額 − 免稅額 − 一般扣除額（標準或列舉擇大）− 特別扣除額 − 基本生活費差額',`基本生活費差額 ＝ ${f0(P.inc_basic)} × 申報戶人數 −（免稅額＋一般扣除額＋特別扣除額，不含薪資及財產交易損失）；負數以 0 計`]],
+ ['應納稅額',['綜合所得淨額 × 稅率 − 累進差額'],btab(B_INC(),f0,'綜合所得淨額')],
+ ['股利',[`合併計稅：可抵減稅額 ＝ 股利 × 8.5%（每戶上限 ${f0(P.inc_divcr)}），可退`,'分開計稅：股利 × 28%，與其他所得稅額合計']],
+ ['夫妻分開計稅',['分開計稅稅額 ＝（該人薪資 − 該人免稅額 − 薪資特別扣除額）× 稅率 − 累進差額','各類所得分開：再減除該人儲蓄投資、身障、長照特別扣除額','其餘所得依上式另算，兩者合計為應納稅額']],
+ ['最低稅負制',[`基本所得額 ＝ 綜合所得淨額 ＋ 海外所得（達 ${f0(P.amt_over)} 才全數計入）＋ 特定保險給付（死亡給付超過 ${f0(P.amt_death)} 部分）＋ 未上市櫃股票交易所得 ＋ 非現金捐贈`,`基本稅額 ＝（基本所得額 − ${f0(P.amt_ded)}）× 20%`,'應補繳 ＝ 基本稅額 − 一般所得稅額 − 海外已納稅額可扣抵數（為正數才補）']]],
+wh:()=>[['扣繳稅額',['給付額 × 扣繳率']],
+ ['境內居住者',null,{t:[['所得','扣繳率','免扣繳'],['固定月薪','5% 或查表','每月稅額 ≤ 2,000'],['獎金、兼職','5%',`未達 ${f0(exFor('wh_start',rocYear()))}`],['執行業務、租金、權利金、利息、競技中獎','10%','每次稅額 ≤ 2,000'],['短票、公債公司債利息','10%','—'],['股利','免扣繳','—'],['退職所得','6%','—']]}],
+ ['非境內居住者',null,{t:[['所得','扣繳率',''],['薪資',`全月 ≤ ${f0(exFor('wage',rocYear())*1.5)}：6%；超過：18%`,''],['股利','21%',''],['短票、公債公司債利息','15%',''],['其他各類所得','20%','稿費 ≤ 5,000 免']]}]],
+nhi:()=>[['補充保險費',[`計費金額 × ${pc(P.nhi_rate)}`]],
+ ['計費金額',['高額獎金：min（本次獎金，全年累計獎金 − 當月投保金額 × 4），負數以 0 計',`兼職薪資：單次達基本工資 ${f0(exFor('wage',rocYear()))} 者全額`,`執行業務、股利、利息、租金：單次達 ${f0(P.nhi_min)} 者全額，上限 ${f0(P.nhi_cap)}`,'投保單位：每月薪資總額 − 受僱者投保金額總額']]],
+estate:()=>[['課稅遺產淨額',['遺產總額 − 免稅額 − 扣除額',`扣除額 ＝ 配偶 ${fw(P.est_spouse)} ＋ 直系卑親屬每人 ${fw(P.est_kid)}（未成年者每年加扣 ${fw(P.est_kid)}）＋ 父母每人 ${fw(P.est_parent)} ＋ 身障每人 ${fw(P.est_dis)} ＋ 受扶養兄弟姊妹祖父母每人 ${fw(P.est_kid)} ＋ 喪葬費 ${fw(P.est_funeral)} ＋ 債務等`,'免稅額：'+years('est_ex').map(y=>`${y}年 ${fw(exFor('est_ex',y))}`).join('、')]],
+ ['應納遺產稅',['課稅遺產淨額 × 稅率 − 累進差額'],btab(B_EST(),wan,'課稅遺產淨額')]],
+gift:()=>[['全年課稅贈與淨額',['贈與總額 − 不計入贈與總額 − 扣除額（受贈人負擔之土增稅、契稅）− 免稅額','免稅額（每位贈與人每年）：'+years('gift_ex').map(y=>`${y}年 ${fw(exFor('gift_ex',y))}`).join('、')]],
+ ['應納贈與稅',['課稅贈與淨額 × 稅率 − 累進差額 − 本年度已納贈與稅'],btab(B_GIFT(),wan,'課稅贈與淨額')]],
+land:()=>[['房地交易所得',['成交價額 − 原始取得成本 − 出售費用 − 土地漲價總數額',`出售費用未提示者：成交價額 × 3%，上限 ${fw(P.land_feecap)}`]],
+ ['應納稅額',[`（房地交易所得 − 自住免稅額 ${fw(P.land_self)}，僅自住適用）× 稅率`],{t:[['情形','境內居住者','非境內居住者'],['持有2年以內','45%','45%'],['超過2年未逾5年','35%','35%'],['超過5年未逾10年','20%','35%'],['超過10年','15%','35%'],['非自願、都更危老、自地自建5年內','20%','—'],['自住房地（設籍居住滿6年）','10%','—']]}],
+ ['重購退稅',['退稅額 ＝ 已納房地合一稅 × min（1，新購房地價格 ÷ 原出售房地價格）']]],
+lvt:()=>[['土地漲價總數額',['申報移轉現值 − 前次移轉現值 × 物價指數 − 改良土地費用、工程受益費、重劃負擔','漲價倍數 ＝ 土地漲價總數額 ÷（前次移轉現值 × 物價指數）']],
+ ['一般用地（a ＝ 物價調整後前次移轉現值）',['第1級（未達1倍）：漲價總數額 × 20%','第2級（1倍以上未達2倍）：漲價總數額 × 稅率 − a × 累進差額率','第3級（2倍以上）：漲價總數額 × 稅率 − a × 累進差額率'],{t:[['持有年限','第2級','第3級'],['20年以下','30% − a×0.10','40% − a×0.30'],['超過20年','28% − a×0.08','36% − a×0.24'],['超過30年','27% − a×0.07','34% − a×0.21'],['超過40年','26% − a×0.06','32% − a×0.18']]}],
+ ['自用住宅與重購退稅',['自用住宅用地：漲價總數額 × 10%','重購退稅 ＝ min（已繳土增稅，新購土地地價 −（原出售土地地價 − 已繳土增稅））']]],
+house:()=>[['房屋稅',['房屋課稅現值 × 稅率 × 課稅月數 ÷ 12','房屋課稅現值 ＝ 核定單價 × 面積 ×（1 − 折舊率 × 經歷年數）× 街路等級調整率'],{t:[['使用情形','稅率',''],['全國單一自住、現值在標準內','1%',''],['自住（全國3戶內）、公益出租','1.2%',''],['出租達租金標準、繼承共有','1.5%–2.4%',''],['一般非自住住家用','2%–4.8%（縣市訂）',''],['營業用','3%–5%',''],['非營利人民團體','1.5%–2.5%','']]}]],
+lvtax:()=>[['地價稅（S ＝ 累進起點地價，v ＝ 課稅地價）',['自用住宅用地：v × 2‰；公共設施保留地：v × 6‰；工業、停車場等：v × 10‰'],{t:[['課稅地價','計算式',''],['S 以下','v × 10‰',''],['超過 S 未達 5 倍','v × 15‰ − S × 0.005',''],['5 倍至 10 倍','v × 25‰ − S × 0.065',''],['10 倍至 15 倍','v × 35‰ − S × 0.175',''],['15 倍至 20 倍','v × 45‰ − S × 0.335',''],['超過 20 倍','v × 55‰ − S × 0.545','']]}]],
+deed:()=>[['契稅',['契價 × 稅率'],{t:[['移轉原因','稅率','納稅人'],['買賣','6%','買受人'],['典權','4%','典權人'],['交換','2%','交換人'],['贈與','6%','受贈人'],['分割','2%','分割人'],['占有','6%','占有人']]}]],
+stamp:()=>[['印花稅',['憑證金額 × 稅率 × 件數；買賣動產契據每件 12 元'],{t:[['憑證','稅率',''],['銀錢收據','4‰',''],['押標金收據','1‰',''],['承攬契據','1‰',''],['典賣、讓受及分割不動產契據','1‰（房屋評定現值＋土地公告現值）','']]}]],
+sec:()=>[['證券交易稅',['賣出成交金額 × 稅率（由賣方負擔）'],{t:[['商品','稅率',''],['股票、股權憑證',pm(P.stk_rate),''],['現股當日沖銷',pm(P.dt_rate),''],['ETF、受益憑證',pm(P.etf_rate),''],['公司債、金融債、債券ETF','停徵','']]}],
+ ['交易成本',['手續費 ＝ 成交金額 × 0.1425% × 折數（每筆最低 20 元，買賣各收）','淨損益 ＝ 賣出金額 − 買進金額 − 買賣手續費 − 證交稅']]],
+fut:()=>[['期貨交易稅',['每口單邊稅額 ＝ 契約價值 × 稅率（選擇權為權利金 × 千分之1）','合計 ＝ 單邊稅額 × 口數 × 2（含平倉）'],{t:[['商品','稅率',''],['股價類期貨','十萬分之2',''],['30天期商業本票利率期貨','百萬分之0.125',''],['10年期公債期貨','百萬分之1.25',''],['黃金期貨','百萬分之2.5',''],['選擇權、期貨選擇權','權利金千分之1','']]}]],
+vat:()=>[['一般稅額（加值型）',['應納稅額 ＝ 銷項稅額 − 進項稅額 − 上期累積留抵稅額','銷項稅額 ＝ 未稅銷售額 × 5%；未稅銷售額 ＝ 含稅金額 ÷ 1.05','結果為負數者留抵下期']],
+ ['特種稅額（非加值型）',['應納稅額 ＝ 銷售額 × 稅率','小規模營業人 ＝ 查定銷售額 × 1% − 進項稅額 × 10%',`起徵點：銷售貨物每月 ${f0(P.vat_goods)}、銷售勞務每月 ${f0(P.vat_svc)}`],{t:[['業別','稅率',''],['銀行、保險本業','5%',''],['證券、期貨、票券、信託、典當本業','2%',''],['保險業再保費','1%',''],['夜總會、有娛樂節目餐飲店','15%',''],['酒家、有陪侍服務','25%',''],['小規模營業人','1%',''],['農產品承銷、小規模農產品','0.1%','']]}]],
+cit:()=>[['營利事業所得稅',[`課稅所得 ${f0(P.cit_free)} 元以下：免稅`,`應納稅額 ＝ min（課稅所得 × ${pc(P.cit_rate)}，（課稅所得 − ${f0(P.cit_free)}）× 50%）`,'營業未滿一年：全年所得 ＝ 所得 × 12 ÷ 營業月數，算出稅額後 × 營業月數 ÷ 12','應補（退）稅額 ＝ 應納稅額 − 投資抵減 − 暫繳及扣繳稅額']]],
+und:()=>[['未分配盈餘稅',['未分配盈餘 ＝ 本期稅後淨利 ± 調整項目 − 法定盈餘公積 − 已分配盈餘 − 彌補虧損等其他減除',`加徵稅額 ＝ 未分配盈餘 × ${pc(P.und_rate)}`]]]
+};
+function renderFx(){
+  const f=FX[cur];const name=(TABS.find(t=>t[0]===cur)||[])[1]||'';
+  $('fx_h').textContent=name+'計算公式';
+  $('fx_in').innerHTML=f?f().map(([h,ls,tb])=>`<article><h3>${esc(h)}</h3>${ls?`<ul>${ls.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}${tb?`<div class="scroll"><table class="fxt"><thead><tr>${tb.t[0].filter((c,i)=>c!==''||i<2).map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${tb.t.slice(1).map(r=>`<tr>${r.filter((c,i)=>i<2||tb.t[0][i]!=='').map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}</article>`).join(''):'';
+}
+
+/* ---------- 表單、分頁、記憶 ---------- */
+let cur='estate';
+const KEY='tw5tax.v1';
+const defs={};document.querySelectorAll('#forms input,#forms select').forEach(e=>defs[e.id]=e.type==='checkbox'?e.checked:e.value);
+const save=()=>{const o={};document.querySelectorAll('#forms input,#forms select').forEach(e=>o[e.id]=e.type==='checkbox'?e.checked:e.value);store(KEY,o)};
+paintParams();
+{const o=load(KEY)||{};for(const k in o){const e=$(k);if(!e)continue;if(e.type==='checkbox')e.checked=o[k];else e.value=o[k]}}
+$('groups').innerHTML=GROUPS.map(([g,ts])=>`<button data-g="${ts[0][0]}">${g}</button>`).join('');
+$('tabs').innerHTML=TABS.map(([id,n])=>`<button role="tab" id="t-${id}" aria-controls="p-${id}">${n}</button>`).join('');
+const run=()=>{try{show(calc[cur]())}catch(e){$('o_s').textContent='輸入有誤，請檢查數字'}try{renderFx()}catch(e){}};
+const go=id=>{if(!calc[id])id='income';cur=id;const gi=GROUPS.findIndex(g=>g[1].some(t=>t[0]===id));
+  [...$('groups').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===gi));
+  TABS.forEach(([k])=>{const inG=GROUPS[gi][1].some(t=>t[0]===k);$('t-'+k).hidden=!inG;$('t-'+k).setAttribute('aria-selected',k===id);$('p-'+k).classList.toggle('on',k===id)});run()};
+$('groups').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.g});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id.slice(2);if(location.hash!=='#'+id)location.hash=id;else go(id)});
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+$('forms').addEventListener('input',()=>{run();save()});
+$('forms').addEventListener('change',e=>{if(e.target.id==='h_use')$('h_rate').value=parseFloat(e.target.value);run();save()});
+$('reset').addEventListener('click',()=>{$('p-'+cur).querySelectorAll('input,select').forEach(e=>{if(e.type==='checkbox')e.checked=defs[e.id];else if(e.id!=='e_year'&&e.id!=='g_year')e.value=defs[e.id]});run();save()});
+go(location.hash.slice(1)||'income');
+const fmtIn=e=>{if(e.inputMode!=='decimal')return;const v=String(e.value).replace(/[,\s]/g,'');if(v===''||!isFinite(+v))return;e.value=(+v).toLocaleString('zh-TW',{maximumFractionDigits:4})};
+document.querySelectorAll('#forms input').forEach(fmtIn);
+$('forms').addEventListener('focusout',e=>{if(e.target.matches('input')){fmtIn(e.target);save()}});
+$('mini').addEventListener('click',()=>$('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+try{const io=new IntersectionObserver(es=>{for(const x of es)$('mini').classList.toggle('hide',x.isIntersecting)});io.observe($('out'))}catch(e){}
+
+/* ---------- 開啟時確認稅制是否最新 ---------- */
+let pending=null,busy=false;
+const st=(s,msg)=>{$('st').dataset.s=s;$('st_msg').textContent=msg;$('st_re').hidden=s==='chk';$('st_view').hidden=s!=='upd'};
+const hm=()=>new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'});
+
+function renderUpd(r){
+  const box=$('upd_body');box.textContent='';
+  const h=document.createElement('p');h.innerHTML=r.applied?'<b>已自動套用以下稅制更新</b>（Claude 比對財政部公告所得，可點來源核對；有疑慮可按「復原這次更新」）':'<b>Claude 比對財政部公告後發現以下變動</b>';box.append(h);
+  if(r.updates.length){const ul=document.createElement('ul');for(const u of r.updates){const li=document.createElement('li');
+    li.textContent=`${lbl(u.key)}：${u.old!=null?f0(u.old):'（新增）'} → ${f0(u.value)}${u.effective?`，${u.effective} 起適用`:''}${u.note?`。${u.note}`:''}`;ul.append(li)}box.append(ul)}
+  if(r.other.length){const p=document.createElement('p');p.textContent='其他稅制變動（尚無法自動套用，計算結果可能需人工調整）：';box.append(p);
+    const ul=document.createElement('ul');for(const o of r.other){const li=document.createElement('li');li.textContent=o;ul.append(li)}box.append(ul)}
+  if(r.sources.length){const p=document.createElement('p');p.textContent='來源：';for(const s of r.sources){const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener';a.textContent=s.title||s.url;p.append(a,document.createTextNode('　'))}box.append(p)}
+  $('upd_apply').hidden=!r.updates.length;$('upd_apply').textContent=r.applied?'復原這次更新':'套用更新';
+}
+
+async function check(){
+  if(busy)return;busy=true;st('chk','正在請 Claude 搜尋財政部最新公告，確認稅制是否為最新…');
+  try{
+    const sample=await (window.claude?.use?window.claude.use('sample'):null);
+    if(!sample){st('err',window.claude?`此環境無法連線檢查，暫用目前參數（${OV.appliedOn||BUILT} 版）。`:`離線版：使用內建稅制參數（${OV.appliedOn||BUILT} 版），不會自動檢查更新。`);if(!window.claude)$('st_re').hidden=true;return}
+    let web=false;try{web=!!(await sample.limits()).webSearch}catch(e){}
+    if(!web){st('err',`此環境無法上網搜尋，暫用目前參數（${OV.appliedOn||BUILT} 版）。`);return}
+    const cmp={};for(const k in P)cmp[k]={說明:lbl(k),目前值:P[k]};
+    const prompt=`今天是 ${today()}（台灣時間）。你是台灣稅務查核助理。請用網路搜尋財政部、財政部賦稅署、國稅局、全國法規資料庫最新公告與法規修正，逐項核對下列台灣稅制計算參數（單位：新臺幣元）是否為最新正確值。
+規則：
+1. 只在找到官方或可靠新聞來源明確公告不同數值時才列入 updates；沒有變動就不要列。
+2. 遺產稅、贈與稅免稅額以「發生年度」區分，key 為 est_ex_年度、gift_ex_年度（民國三碼），如有已公告的新年度數值，請新增該年度 key。
+3. 綜所稅參數若已公告更新年度（例如下一所得年度）的金額，請一併更新 inc_year 與各 inc_ 項目為最新已公告年度的數值。
+4. 稅率結構、計算方式等無法用下列參數表示的變動（例如稅率調整、新增扣除項目），用一句繁體中文寫在 other_changes。
+5. value 必須是數字（元），不要寫萬。
+參數：
+${JSON.stringify(cmp)}
+只回傳 JSON：{"all_current":true或false,"updates":[{"key":"","value":0,"effective":"YYYY-MM-DD","note":"一句說明"}],"other_changes":[""],"sources":[{"title":"","url":"https://..."}]}`;
+    const ac=new AbortController();const to=setTimeout(()=>ac.abort(),150000);
+    let res;try{res=await sample.json(prompt,{webSearch:true,signal:ac.signal})}finally{clearTimeout(to)}
+    const ups=(Array.isArray(res?.updates)?res.updates:[]).map(u=>({key:String(u?.key||''),value:+u?.value,effective:String(u?.effective||'').slice(0,10),note:String(u?.note||'').slice(0,160)}))
+      .filter(u=>okKey(u.key)&&isFinite(u.value)&&u.value>0&&u.value!==P[u.key]&&(u.key==='inc_year'?u.value>=110&&u.value<=140:(P[u.key]==null||(u.value/P[u.key]>.5&&u.value/P[u.key]<2))));
+    const other=(Array.isArray(res?.other_changes)?res.other_changes:[]).map(x=>String(x||'').trim().slice(0,200)).filter(Boolean);
+    const sources=(Array.isArray(res?.sources)?res.sources:[]).filter(s=>/^https?:\/\//.test(String(s?.url||''))).slice(0,8).map(s=>({url:String(s.url),title:String(s.title||'').slice(0,120)}));
+    ups.forEach(u=>u.old=P[u.key]);
+    pending={updates:ups,other,sources,applied:false};
+    if(ups.length)applyPending();
+    store(CK,{at:today()+' '+hm(),n:ups.length+other.length});
+    if(ups.length||other.length){renderUpd(pending);st('upd',ups.length?`稅制有異動，已自動更新 ${ups.length} 項參數${other.length?`；另有 ${other.length} 項變動需留意`:''}。`:`發現 ${other.length} 項稅制變動需留意（無法自動套用）。`);$('upd').classList.add('on')}
+    else{st('ok',`稅制已是最新：已於 ${hm()} 比對財政部最新公告${sources.length?`（${sources.length} 個來源）`:''}。`);$('upd').classList.remove('on')}
+  }catch(e){
+    const c=e?.code;
+    st('err',c==='not_granted'?'未允許 Claude 檢查，暫用目前參數。':c==='rate_limited'?'檢查次數暫時達上限，稍後再試；暫用目前參數。':e?.name==='AbortError'?'檢查逾時，暫用目前參數。':'無法完成檢查，暫用目前參數。');
+  }finally{busy=false}
+}
+$('st_re').addEventListener('click',check);
+$('st_view').addEventListener('click',()=>$('upd').classList.toggle('on'));
+let prevOV=null;
+function applyPending(){prevOV=JSON.parse(JSON.stringify(OV));OV.values=Object.assign({},OV.values);for(const u of pending.updates)OV.values[u.key]=u.value;OV.appliedOn=today();store(PK,OV);rebuild();paintParams();run();pending.applied=true}
+$('upd_apply').addEventListener('click',()=>{if(!pending)return;
+  if(pending.applied){OV=prevOV||{values:{}};store(PK,OV.appliedOn?OV:null);rebuild();paintParams();run();pending.applied=false;renderUpd(pending);st('ok','已復原這次更新，改回先前參數。');}
+  else{applyPending();renderUpd(pending);st('ok',`已套用 ${pending.updates.length} 項更新。`);}});
+$('upd_reset').addEventListener('click',()=>{OV={values:{}};store(PK,null);rebuild();paintParams();run();st('ok','已還原為內建參數。');$('upd').classList.remove('on')});
+setTimeout(check,400);
+
+/* ---------- 桌面 App 安裝 ---------- */
+(async()=>{try{const d=await (window.claude?.use?window.claude.use('desktop'):null);const s=await d?.install?.state?.();const b=$('st_inst');
+  if(s==='available'){b.hidden=false;b.onclick=()=>d.install.request().catch(()=>{})}
+  else if(s==='installed'&&d.install.open){b.hidden=false;b.textContent='開啟桌面 App';b.onclick=()=>d.install.open()}}catch(e){}})();
+}
+
+</script>
+</body>
+</html>

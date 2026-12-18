@@ -1,0 +1,21 @@
+{
+  "name": "wanwan-tax",
+  "version": "1.0.0",
+  "private": true,
+  "description": "中華民國萬萬稅：台灣常用稅金試算手機 App（Capacitor）",
+  "scripts": {
+    "setup:android": "npx cap add android && npx capacitor-assets generate --android && npx cap sync android",
+    "setup:ios": "npx cap add ios && npx capacitor-assets generate --ios && npx cap sync ios",
+    "sync": "npx cap sync",
+    "apk": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.2.0"
+  }
+}
