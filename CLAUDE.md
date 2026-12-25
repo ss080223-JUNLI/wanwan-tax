@@ -22,3 +22,12 @@
 - 不要修改 `www/index.html` 的計算邏輯。它會自動偵測：沒有 Claude 環境時顯示「離線版」並使用內建稅制參數。
 - 日後更新：把新的 index.html 換進 `www/`，執行 `npx cap sync` 再重新打包。
 - 若要上架 Google Play，需正式簽署（`assembleRelease` + keystore），先詢問使用者。
+
+## 每週稅制自動更新
+- 內建稅制參數在 `www/index.html` 的 `const D={...}`，版本日在 `const BUILT='...'`。
+- 查看目前參數：`python3 scripts/update_params.py --dump`
+- 套用更新：把變動寫成 `{"key": 數值}` 的 JSON 檔，執行 `python3 scripts/update_params.py 檔案.json`；
+  腳本會檢查參數名稱、拒絕變動超過一倍的數值，並把版本日改為當天。
+- 每次檢查（不論有無變動）在 `TAX_UPDATES.md` 加一列紀錄；有變動才 commit 到 main，
+  推上去後 GitHub Actions 會自動重新打包 APK 與 IPA。
+- 稅率結構改變等無法用參數表示的變動，不要硬改程式，只記在 `TAX_UPDATES.md` 並提醒使用者。
